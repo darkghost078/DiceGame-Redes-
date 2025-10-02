@@ -9,6 +9,8 @@
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/select.h>
+
 
 #define MSG_SIZE 200
 #define MAX_CLIENTS 20
