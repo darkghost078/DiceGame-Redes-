@@ -21,10 +21,18 @@ Project created by:
 ## Compilation
 
 The project is designed to be compiled with **gcc** and managed with `make`.  
-This will generate two executables:  
+It produces two executables:
 
 - `client.out` — the client program.  
 - `server.out` — the server program.  
+
+### Make Usage
+
+- `make` → Builds both executables (`client.out`, `server.out`) and removes intermediate object files.  
+- `make client.out` → Builds only the client executable.  
+- `make server.out` → Builds only the server executable.  
+- `make clean` → Removes only the object files (`.o`).  
+- `make rebuild` → Cleans and rebuilds everything from scratch.  
 
 ## Usage
 
