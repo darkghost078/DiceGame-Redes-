@@ -11,8 +11,8 @@
 #include <arpa/inet.h>
 
 
-#define MSG_SIZE 250
-#define MAX_CLIENTS 50
+#define MSG_SIZE 200
+#define MAX_CLIENTS 20
 
 
 /*
@@ -63,13 +63,13 @@ int main ( )
     	// mismo programa varias veces seguidas y enlazarlo siempre al
    	 // mismo puerto. De lo contrario habrÌa que esperar a que el puerto
     	// quedase disponible (TIME_WAIT en el caso de TCP)
-    	on=1;
-    	ret = setsockopt( sd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
+    on=1;
+    ret = setsockopt( sd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
 
 
 
 	sockname.sin_family = AF_INET;
-	sockname.sin_port = htons(2000);
+	sockname.sin_port = htons(1865);
 	sockname.sin_addr.s_addr =  INADDR_ANY;
 
 	if (bind (sd, (struct sockaddr *) &sockname, sizeof (sockname)) == -1)
@@ -93,12 +93,12 @@ int main ( )
 	}
 
 	
-    	printf("El servidor está esperando conexiones...\n");	//Inicializar los conjuntos fd_set
-    	
+    printf("El servidor está esperando conexiones...\n");	//Inicializar los conjuntos fd_set
+    
 	FD_ZERO(&readfds);
-    	FD_ZERO(&auxfds);
-    	FD_SET(sd,&readfds);
-    	FD_SET(0,&readfds);
+    FD_ZERO(&auxfds);
+    FD_SET(sd,&readfds);
+    FD_SET(0,&readfds);
     
    	
     	//Capturamos la señal SIGINT (Ctrl+c)
