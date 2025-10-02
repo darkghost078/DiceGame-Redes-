@@ -3,6 +3,13 @@
 This project implements a simple **client-server dice game**.  
 The goal of the game is for players to roll dice and try to stay as close as possible to a target result.
 
+## Acknowledgements
+
+Project created by:
+
+-   000Volk000 -> [Darío Martínez Kostyuk](https://github.com/000Volk000) (p32makod@uco.es)
+-   darkghost078 -> [David Martínez Molina](https://github.com/darkghost078) (i32marmd@uco.es)
+
 ## Project Structure
 
 - **mainClient.c** — Entry point for the client application.  
@@ -21,10 +28,10 @@ This will generate two executables:
 
 ## Usage
 
-1. Start the server:  
+- Start the server:  
    ```bash
    ./server.out
 
-2. Start the client:  
+- Start the client:  
    ```bash
    ./client.out
