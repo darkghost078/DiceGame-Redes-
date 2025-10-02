@@ -24,3 +24,7 @@ This will generate two executables:
 1. Start the server:  
    ```bash
    ./server.out
+
+2. Start the client:  
+   ```bash
+   ./client.out
