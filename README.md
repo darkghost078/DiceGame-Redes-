@@ -5,7 +5,7 @@ The goal of the game is for players to roll dice and try to stay as close as pos
 
 ## Acknowledgements
 
-Project created by:
+Project created for "Redes" subject by:
 
 -   000Volk000 -> [Darío Martínez Kostyuk](https://github.com/000Volk000) (p32makod@uco.es)
 -   darkghost078 -> [David Martínez Molina](https://github.com/darkghost078) (i32marmd@uco.es)
@@ -18,15 +18,7 @@ Project created by:
 - **funcServer.c / funcServer.h** — Functions and logic used by the server.  
 - **Makefile** — Automates the build process for both executables.
 
-## Compilation
-
-The project is designed to be compiled with **gcc** and managed with `make`.  
-It produces two executables:
-
-- `client.out` — the client program.  
-- `server.out` — the server program.  
-
-### Make Usage
+## Make Usage
 
 - `make` → Builds both executables (`client.out`, `server.out`) and removes intermediate object files.  
 - `make client.out` → Builds only the client executable.  
