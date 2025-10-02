@@ -1,43 +1,36 @@
-# Makefile para client.out y server.out
+# Makefile minimalista para client.out y server.out
 CC := gcc
 CFLAGS := -Wall -Wextra -g -O2
-LDFLAGS :=
-LDLIBS :=
 
 CLIENT_OBJS := mainClient.o funcClient.o
 SERVER_OBJS := mainServer.o funcServer.o
-OBJS := $(CLIENT_OBJS) $(SERVER_OBJS)
 
 TARGETS := client.out server.out
 
-.PHONY: all objects clean rebuild
+.PHONY: all clean rebuild
 
-# objetivo por defecto
-all: $(TARGETS)
+# Si haces "make", compila ejecutables y luego limpia objetos
+all: $(TARGETS) clean
 
-# objetivo para construir sólo los objetos
-objects: $(OBJS)
-
-# Ejecutables: se enlazan a partir de sus .o
+# Ejecutables
 client.out: $(CLIENT_OBJS)
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	$(CC) $(CFLAGS) -o $@ $^
 
 server.out: $(SERVER_OBJS)
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	$(CC) $(CFLAGS) -o $@ $^
 
-# regla patrón para compilar .c -> .o
+# Regla patrón para objetos
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# dependencias de headers adicionales (si cambian, recompila los .o correspondientes)
+# Dependencias de headers
 mainClient.o: funcClient.h
 funcClient.o: funcClient.h
 mainServer.o: funcServer.h
 funcServer.o: funcServer.h
 
-# limpiar binarios y objetos
+# Limpieza de objetos y binarios
 clean:
-	rm -f $(OBJS) $(TARGETS)
+	rm -f *.o
 
-# limpiar y volver a compilar
 rebuild: clean all
