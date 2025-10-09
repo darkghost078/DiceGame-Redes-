@@ -13,7 +13,7 @@ static int callbackCheckUser(void *data, int argc, char **argv,
   return 0;
 }
 
-int checkUser(char *user) {
+int checkUser(const char *user) {
   sqlite3 *db;
   char *zErrMsg = 0;
   int flag;
