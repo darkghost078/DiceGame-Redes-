@@ -1,8 +1,8 @@
 # Makefile minimalista para client.out y server.out
 CC := gcc
-CFLAGS := -Wall -Wextra -g -O2
+CFLAGS := -Wall -Wextra -g -O2 -l sqlite3
 
-CLIENT_OBJS := mainClient.o funcClient.o
+CLIENT_OBJS := mainClient.o funcClient.o funcServer.o
 SERVER_OBJS := mainServer.o funcServer.o
 
 TARGETS := client.out server.out
