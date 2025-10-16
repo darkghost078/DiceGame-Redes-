@@ -27,4 +27,3 @@ SELECT * FROM USERS;
 EOF
 
 echo -e "\nBase de datos inicializada correctamente."
-

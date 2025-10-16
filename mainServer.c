@@ -1,16 +1,16 @@
-#include <stdio.h>
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <sys/select.h>
-#include <netinet/in.h>
+#include "funcServer.h"
+#include <arpa/inet.h>
 #include <netdb.h>
+#include <netinet/in.h>
+#include <signal.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <signal.h>
-#include <unistd.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/types.h>
 #include <time.h>
-#include <arpa/inet.h>
-#include "funcServer.h"
+#include <unistd.h>
 
 #define MSG_SIZE 200
 #define MAX_CLIENTS 20
@@ -19,8 +19,7 @@
  * El servidor ofrece el servicio de un chat
  */
 
-int main()
-{
+int main() {
 
   /*----------------------------------------------------
     Descriptor del socket y buffer de datos
@@ -40,8 +39,7 @@ int main()
     Se abre el socket
   ---------------------------------------------------*/
   sd = socket(AF_INET, SOCK_STREAM, 0);
-  if (sd == -1)
-  {
+  if (sd == -1) {
     perror("No se puede abrir el socket cliente\n");
     exit(1);
   }
@@ -59,8 +57,7 @@ int main()
   sockname.sin_port = htons(2000);
   sockname.sin_addr.s_addr = INADDR_ANY;
 
-  if (bind(sd, (struct sockaddr *)&sockname, sizeof(sockname)) == -1)
-  {
+  if (bind(sd, (struct sockaddr *)&sockname, sizeof(sockname)) == -1) {
     perror("Error en la operación bind");
     exit(1);
   }
@@ -72,13 +69,13 @@ int main()
   ----------------------------------------------------------------------*/
   from_len = sizeof(from);
 
-  if (listen(sd, 1) == -1)
-  {
+  if (listen(sd, 1) == -1) {
     perror("Error en la operación de listen");
     exit(1);
   }
 
-  printf("El servidor está esperando conexiones...\n"); // Inicializar los conjuntos fd_set
+  printf("El servidor está esperando conexiones...\n"); // Inicializar los
+                                                        // conjuntos fd_set
 
   FD_ZERO(&readfds);
   FD_ZERO(&auxfds);
@@ -90,20 +87,18 @@ int main()
   /*-----------------------------------------------------------------------
     El servidor acepta una petición
   ------------------------------------------------------------------------ */
-  while (1)
-  {
+  while (1) {
 
-    // Esperamos recibir mensajes de los clientes (nuevas conexiones o mensajes de los clientes ya conectados)
+    // Esperamos recibir mensajes de los clientes (nuevas conexiones o mensajes
+    // de los clientes ya conectados)
 
     auxfds = readfds;
 
     salida = select(FD_SETSIZE, &auxfds, NULL, NULL, NULL);
 
-    if (salida > 0)
-    {
+    if (salida > 0) {
 
-      for (int i = 0; i < FD_SETSIZE; i++)
-      {
+      for (int i = 0; i < FD_SETSIZE; i++) {
 
         // Buscamos el socket por el que se ha establecido la comunicación
         if (FD_ISSET(i, &auxfds)) // cojemos todos los sockets
@@ -112,14 +107,11 @@ int main()
           if (i == sd) // si es igual al principar alguien se intenta concectar
           {
 
-            if ((new_sd = accept(sd, (struct sockaddr *)&from, &from_len)) == -1)
-            {
+            if ((new_sd = accept(sd, (struct sockaddr *)&from, &from_len)) ==
+                -1) {
               perror("Error aceptando peticiones");
-            }
-            else
-            {
-              if (numClientes < MAX_CLIENTS)
-              {
+            } else {
+              if (numClientes < MAX_CLIENTS) {
                 // mete al chat
                 arrayClientes[numClientes] = new_sd;
                 numClientes++;
@@ -128,28 +120,24 @@ int main()
                 strcpy(buffer, "Creando nuevo cliente\n");
 
                 send(new_sd, buffer, sizeof(buffer), 0);
-              }
-              else
-              {
+              } else {
                 bzero(buffer, sizeof(buffer));
                 strcpy(buffer, "Demasiados jugadores conectados\n");
                 send(new_sd, buffer, sizeof(buffer), 0);
                 close(new_sd);
               }
             }
-          }
-          else if (i == 0) // escribe por el servidor
+          } else if (i == 0) // escribe por el servidor
           {
             // Se ha introducido información de teclado
             bzero(buffer, sizeof(buffer));
             fgets(buffer, sizeof(buffer), stdin);
 
-            // Controlar si se ha introducido "SALIR", cerrando todos los sockets y finalmente saliendo del servidor. (implementar)
-            if (strcmp(buffer, "SALIR\n") == 0)
-            {
+            // Controlar si se ha introducido "SALIR", cerrando todos los
+            // sockets y finalmente saliendo del servidor. (implementar)
+            if (strcmp(buffer, "SALIR\n") == 0) {
 
-              for (int j = 0; j < numClientes; j++)
-              {
+              for (int j = 0; j < numClientes; j++) {
                 bzero(buffer, sizeof(buffer));
                 strcpy(buffer, "Desconexión servidor\n");
                 send(arrayClientes[j], buffer, sizeof(buffer), 0);
@@ -160,64 +148,47 @@ int main()
               exit(-1);
             }
             // Mensajes que se quieran mandar a los clientes (implementar)
-          }
-          else // escribe un cliente
+          } else // escribe un cliente
           {
             bzero(buffer, sizeof(buffer));
 
             recibidos = recv(i, buffer, sizeof(buffer), 0);
-            if (recibidos > 0)
-            {
+            if (recibidos > 0) {
               buffer[strcspn(buffer, "\n")] = '\0';
-              if (strlen(buffer) > 0)
-              {
+              if (strlen(buffer) > 0) {
                 char instruccion[MSG_SIZE];
                 bzero(instruccion, sizeof(instruccion));
                 sscanf(buffer, "%s", instruccion);
-                if (strcmp(instruccion, "SALIR") == 0)
-                {
+                if (strcmp(instruccion, "SALIR") == 0) {
                   salirCliente(i, &readfds, &numClientes, arrayClientes);
-                }
-                else if (strcmp(instruccion, "USUARIO") == 0)
-                {
+                } else if (strcmp(instruccion, "USUARIO") == 0) {
 
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, "usuario recibido");
                   send(i, buffer, sizeof(buffer), 0);
-                }
-                else if (strcmp(instruccion, "PASSWORD") == 0)
-                {
+                } else if (strcmp(instruccion, "PASSWORD") == 0) {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, instruccion);
                   send(i, buffer, sizeof(buffer), 0);
-                }
-                else if (strcmp(instruccion, "REGISTRO") == 0)
-                {
+                } else if (strcmp(instruccion, "REGISTRO") == 0) {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, instruccion);
                   send(i, buffer, sizeof(buffer), 0);
                 }
 
-                else if (strcmp(instruccion, "INICIAR-PARTIDA") == 0)
-                {
+                else if (strcmp(instruccion, "INICIAR-PARTIDA") == 0) {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, instruccion);
                   send(i, buffer, sizeof(buffer), 0);
-                }
-                else if (strcmp(instruccion, "TIRAR DADOS") == 0)
-                {
+                } else if (strcmp(instruccion, "TIRAR DADOS") == 0) {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, instruccion);
                   send(i, buffer, sizeof(buffer), 0);
-                }
-                else if (strcmp(instruccion, "PLANTARME") == 0)
-                {
+                } else if (strcmp(instruccion, "PLANTARME") == 0) {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, instruccion);
                   send(i, buffer, sizeof(buffer), 0);
-                }
-                else
-                {
+                } else {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, "Instruccion no reconocida\n");
                   send(i, buffer, sizeof(buffer), 0);
@@ -225,8 +196,7 @@ int main()
               }
             }
             // Si el cliente introdujo ctrl+c
-            if (recibidos == 0)
-            {
+            if (recibidos == 0) {
               printf("El socket %d, ha introducido ctrl+c\n", i);
               // Eliminar ese socket
               salirCliente(i, &readfds, &numClientes, arrayClientes);

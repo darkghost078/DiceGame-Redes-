@@ -2,7 +2,7 @@
 CC := gcc
 CFLAGS := -Wall -Wextra -g -O2 -l sqlite3
 
-CLIENT_OBJS := mainClient.o 
+CLIENT_OBJS := mainClient.o
 SERVER_OBJS := mainServer.o funcServer.o
 
 TARGETS := client.out server.out
