@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int signInClient(const char *user, const char *passwd) {
-  int flag = checkUser(user);
+int signInClient(const char *username, const char *passwd) {
+  int flag = checkUser(username);
   if (flag == 1) {
     printf("Ya existe un usuario con ese nombre");
     return 1;
@@ -26,7 +26,7 @@ static int callbackCheckUser(void *data, int argc, char **argv,
   return 0;
 }
 
-int checkUser(const char *user) {
+int checkUser(const char *username) {
   sqlite3 *db;
   char *zErrMsg = 0;
   int flag;
@@ -47,7 +47,7 @@ int checkUser(const char *user) {
     return -1;
   }
 
-  sprintf(sql, "SELECT %s from USERS", user);
+  sprintf(sql, "SELECT %s from USERS", username);
   flag = sqlite3_exec(db, sql, callbackCheckUser, (void *)data, &zErrMsg);
 
   free(sql);
