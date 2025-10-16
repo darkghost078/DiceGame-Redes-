@@ -2,7 +2,7 @@ Flujo
 -Conectar al cliente
 -Login
 	-Iniciar Sesion
-	-Registrarse
+	-Registrarse (Hecho)
 
 -Buscar Sala
 	-Max 10 Salas
@@ -15,3 +15,6 @@ Flujo
 	-No tirar (max 3 veces)
 -Salir
 
+Moonshot:
+ - Encriptar contraseñas
+ - Hacer flag --tui
