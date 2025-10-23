@@ -184,12 +184,11 @@ int main() {
                   token = strtok(instruccionCompleta, " ");
                   while ((token = strtok(NULL, " ")) != NULL) {
                     if (strcmp(token, "-u") == 0) {
-                      if ((token = strtok(NULL, "")) != NULL) {
+                      if ((token = strtok(NULL, " ")) != NULL) {
                         strcpy(user, token);
                       }
-
                     } else if (strcmp(token, "-p") == 0) {
-                      if ((token = strtok(NULL, "")) != NULL) {
+                      if ((token = strtok(NULL, " ")) != NULL) {
                         strcpy(passwd, token);
                       }
                     }
@@ -198,6 +197,34 @@ int main() {
                       bzero(buffer, sizeof(buffer));
                       strcpy(buffer, "-Err. Mal formato, usa: REGISTRO –u "
                                      "usuario –p password");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+                  }
+
+                  if ((strcmp(user, "EMPTY_USER") != 0) &&
+                      (strcmp(passwd, "EMPTY_PASSWORD")) != 0) {
+                    int flag = signInClient(user, passwd);
+                    if (flag == 0) {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Ok. Usuario Registrado");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+
+                    else if (flag == 1) {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Err. Usuario Ya Existente");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+
+                    else if (flag == 2) {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Err. Inserción Fallida");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+
+                    else if (flag == -1) {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Err. Error Fatal");
                       send(i, buffer, sizeof(buffer), 0);
                     }
                   }
