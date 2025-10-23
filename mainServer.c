@@ -157,8 +157,10 @@ int main() {
               buffer[strcspn(buffer, "\n")] = '\0';
               if (strlen(buffer) > 0) {
                 char instruccion[MSG_SIZE];
-                bzero(instruccion, sizeof(instruccion));
+                char instruccionCompleta[MSG_SIZE];
+                strcpy(instruccionCompleta, buffer);
                 sscanf(buffer, "%s", instruccion);
+
                 if (strcmp(instruccion, "SALIR") == 0) {
                   salirCliente(i, &readfds, &numClientes, arrayClientes);
                 } else if (strcmp(instruccion, "USUARIO") == 0) {
@@ -170,9 +172,39 @@ int main() {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, instruccion);
                   send(i, buffer, sizeof(buffer), 0);
+
+                  // Sign In function
                 } else if (strcmp(instruccion, "REGISTRO") == 0) {
+                  char *token;
+                  char user[MSG_SIZE];
+                  char passwd[MSG_SIZE];
+                  strcpy(user, "EMPTY_USER");
+                  strcpy(passwd, "EMPTY_PASSWORD");
+
+                  token = strtok(instruccionCompleta, " ");
+                  while ((token = strtok(NULL, " ")) != NULL) {
+                    if (strcmp(token, "-u") == 0) {
+                      if ((token = strtok(NULL, "")) != NULL) {
+                        strcpy(user, token);
+                      }
+
+                    } else if (strcmp(token, "-p") == 0) {
+                      if ((token = strtok(NULL, "")) != NULL) {
+                        strcpy(passwd, token);
+                      }
+                    }
+
+                    else {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Err. Mal formato, usa: REGISTRO –u "
+                                     "usuario –p password");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+                  }
+
                   bzero(buffer, sizeof(buffer));
-                  strcpy(buffer, instruccion);
+                  strcpy(buffer, "-Err. Mal formato, usa: REGISTRO –u "
+                                 "usuario –p password");
                   send(i, buffer, sizeof(buffer), 0);
                 }
 
