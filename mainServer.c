@@ -192,13 +192,6 @@ int main() {
                         strcpy(passwd, token);
                       }
                     }
-
-                    else {
-                      bzero(buffer, sizeof(buffer));
-                      strcpy(buffer, "-Err. Mal formato, usa: REGISTRO –u "
-                                     "usuario –p password");
-                      send(i, buffer, sizeof(buffer), 0);
-                    }
                   }
 
                   if ((strcmp(user, "EMPTY_USER") != 0) &&
@@ -227,12 +220,12 @@ int main() {
                       strcpy(buffer, "-Err. Error Fatal");
                       send(i, buffer, sizeof(buffer), 0);
                     }
+                  } else {
+                    bzero(buffer, sizeof(buffer));
+                    strcpy(buffer, "-Err. Mal formato, usa: REGISTRO –u "
+                                   "usuario –p password");
+                    send(i, buffer, sizeof(buffer), 0);
                   }
-
-                  bzero(buffer, sizeof(buffer));
-                  strcpy(buffer, "-Err. Mal formato, usa: REGISTRO –u "
-                                 "usuario –p password");
-                  send(i, buffer, sizeof(buffer), 0);
                 }
 
                 else if (strcmp(instruccion, "INICIAR-PARTIDA") == 0) {
