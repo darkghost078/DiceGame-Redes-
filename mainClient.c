@@ -1,3 +1,4 @@
+#include "common.h"
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <netinet/in.h>
@@ -21,6 +22,10 @@ int main() {
   fd_set readfds, auxfds;
   // int salida;
   int fin = 0;
+  char playerName[MSG_SIZE];
+  char lastSentUser[MSG_SIZE];
+
+  strcpy(playerName, "NO_NAME");
 
   /* --------------------------------------------------
           Se abre el socket
@@ -74,11 +79,18 @@ int main() {
 
       printf("%s\n\n", buffer);
 
+      if (strcmp(buffer, "+Ok. Usuario Correcto") == 0) {
+        strcpy(playerName, lastSentUser);
+      }
+
       if (strcmp(buffer, "-Err. Demasiados clientes conectados") == 0)
         fin = 1;
 
       if (strcmp(buffer, "-Err. Desconexión servidor") == 0)
         fin = 1;
+
+      printf("%s > ", playerName);
+      fflush(stdout);
     } else {
 
       // He introducido información por teclado
@@ -87,6 +99,17 @@ int main() {
 
         fgets(buffer, sizeof(buffer), stdin);
         buffer[strcspn(buffer, "\n")] = '\0';
+
+        char temp_command[250];
+        strcpy(temp_command, buffer);
+        char *instruccion = strtok(temp_command, " ");
+
+        if (strcmp(instruccion, "USUARIO") == 0) {
+          char *user_token = strtok(NULL, " ");
+          if (user_token != NULL) {
+            strcpy(lastSentUser, user_token);
+          }
+        }
 
         if (strcmp(buffer, "SALIR") == 0) {
           fin = 1;
