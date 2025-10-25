@@ -19,7 +19,7 @@ int main() {
   char buffer[250];
   socklen_t len_sockname;
   fd_set readfds, auxfds;
-  int salida;
+  // int salida;
   int fin = 0;
 
   /* --------------------------------------------------
@@ -61,7 +61,8 @@ int main() {
   -------------------------------------------------------------------*/
   do {
     auxfds = readfds;
-    salida = select(sd + 1, &auxfds, NULL, NULL, NULL);
+    // salida =
+    select(sd + 1, &auxfds, NULL, NULL, NULL);
 
     // Tengo mensaje desde el servidor
     if (FD_ISSET(sd, &auxfds)) {

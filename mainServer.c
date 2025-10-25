@@ -20,6 +20,7 @@ int sd;
 int numClientes = 0;
 struct jugador arrayClientes[MAX_CLIENTS];
 void manejador(int signum) {
+  (void)signum;
   printf("\nSe ha recibido la señal sigint\n");
   char buffer[MSG_SIZE];
   for (int j = 0; j < numClientes; j++) {
@@ -135,6 +136,7 @@ int main() {
               if (numClientes < MAX_CLIENTS) {
                 // mete al chat
                 arrayClientes[numClientes].id = new_sd;
+                strcpy(arrayClientes[numClientes].nombre, "NO_NAME");
                 arrayClientes[numClientes].status = 0;
                 arrayClientes[numClientes].valor = 0;
                 arrayClientes[numClientes].contador = 0;
@@ -192,9 +194,40 @@ int main() {
 
                   // Log In Function p1
                 } else if (strcmp(instruccion, "USUARIO") == 0) {
-                  bzero(buffer, sizeof(buffer));
-                  strcpy(buffer, "usuario recibido");
-                  send(i, buffer, sizeof(buffer), 0);
+                  char *token;
+                  char user[MSG_SIZE];
+                  strcpy(user, "EMPTY_USER");
+
+                  token = strtok(instruccionCompleta, " ");
+                  if ((token = strtok(NULL, " ")) != NULL) {
+                    strcpy(user, token);
+                  }
+
+                  if (strcmp(user, "EMPTY_USER") != 0) {
+                    int flag = checkUser(user);
+                    if (flag == 0) {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Err. Usuario Incorrecto");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+
+                    else if (flag == 1) {
+                      strcpy(player->nombre, user);
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Ok. Usuario Correcto");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+
+                    else {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Err. Error Fatal");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+                  } else {
+                    bzero(buffer, sizeof(buffer));
+                    strcpy(buffer, "-Err. Mal formato, usa: USUARIO usuario");
+                    send(i, buffer, sizeof(buffer), 0);
+                  }
 
                   // Log In Function p2
                 } else if (strcmp(instruccion, "PASSWORD") == 0) {
@@ -282,99 +315,106 @@ int main() {
                         other(SearchPlayer(i, &numClientes, arrayClientes))->id,
                         mensaje, sizeof(mensaje), 0);
                     numPartidas++;
-
                   } else {
                     char mensaje[MSG_SIZE] = "-Err. Ya estas en cola";
                     send(i, mensaje, sizeof(mensaje), 0);
                   }
-                } else if (turn(player->partida->turno, player->partida)->id ==
-                           player->id) {
-                  if (strcmp(instruccion, "TIRAR-DADOS") == 0) {
-                    char *numDados = strtok(buffer, " ");
+                }
 
-                    if ((numDados = strtok(NULL, " ")) == NULL) {
-                      char mensaje[MSG_SIZE] =
-                          "-Err. No se ha insertado numero de dados";
-                      send(i, mensaje, sizeof(mensaje), 0);
-                    } else {
-                      int res = TirarDados(player, atoi(numDados));
-                      if (res == -1) {
+                else if (player->partida != NULL) {
+                  if (turn(player->partida->turno, player->partida)->id ==
+                      player->id) {
+                    if (strcmp(instruccion, "TIRAR-DADOS") == 0) {
+                      char *numDados = strtok(buffer, " ");
+
+                      if ((numDados = strtok(NULL, " ")) == NULL) {
+                        char mensaje[MSG_SIZE] =
+                            "-Err. No se ha insertado numero de dados";
+                        send(i, mensaje, sizeof(mensaje), 0);
+                      } else {
+                        int res = TirarDados(player, atoi(numDados));
+                        if (res == -1) {
+                          char mensaje[MSG_SIZE] =
+                              "-Err. Jugador no esta en partida";
+                          send(i, mensaje, sizeof(mensaje), 0);
+                        }
+                        char mensaje[MSG_SIZE];
+                        sprintf(mensaje,
+                                "-Ok. El jugador ha sacado %d, llevas %d", res,
+                                player->valor);
+                        send(player->id, mensaje, sizeof(mensaje), 0);
+                        sprintf(mensaje, "-Ok. El otro jugador ha sacado %d",
+                                res);
+                        struct jugador *otherP = other(player);
+                        send(otherP->id, mensaje, sizeof(mensaje), 0);
+                      }
+                    } else if (strcmp(instruccion, "NO-TIRAR-DADOS") == 0) {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, instruccion);
+                      int res = noTirar(player);
+                      if (res == 0) {
+                        char mensaje[MSG_SIZE] =
+                            "-Err. Limite de no tirar dados alcanzado";
+                        send(i, mensaje, sizeof(mensaje), 0);
+                      } else if (res == -1) {
                         char mensaje[MSG_SIZE] =
                             "-Err. Jugador no esta en partida";
                         send(i, mensaje, sizeof(mensaje), 0);
-                      }
-                      char mensaje[MSG_SIZE];
-                      sprintf(mensaje,
-                              "-Ok. El jugador ha sacado %d, llevas %d", res,
-                              player->valor);
-                      send(player->id, mensaje, sizeof(mensaje), 0);
-                      sprintf(mensaje, "-Ok. El otro jugador ha sacado %d",
-                              res);
-                      struct jugador *otherP = other(player);
-                      send(otherP->id, mensaje, sizeof(mensaje), 0);
-                    }
-
-                  } else if (strcmp(instruccion, "NO-TIRAR-DADOS") == 0) {
-                    bzero(buffer, sizeof(buffer));
-                    strcpy(buffer, instruccion);
-                    int res = noTirar(player);
-                    if (res == 0) {
-                      char mensaje[MSG_SIZE] =
-                          "-Err. Limite de no tirar dados alcanzado";
-                      send(i, mensaje, sizeof(mensaje), 0);
-                    } else if (res == -1) {
-                      char mensaje[MSG_SIZE] =
-                          "-Err. Jugador no esta en partida";
-                      send(i, mensaje, sizeof(mensaje), 0);
-                    } else {
-                      char mensaje[MSG_SIZE] = "-Ok. Has pasado turno";
-                      send(i, mensaje, sizeof(mensaje), 0);
-                      sprintf(mensaje, "-Ok. El otro jugador ha saltado turno");
-                      struct jugador *otherP = other(player);
-                      send(otherP->id, mensaje, sizeof(mensaje), 0);
-                    }
-
-                  } else if (strcmp(instruccion, "PLANTARME") == 0) {
-                    if (player->status != 3) {
-                      char mensaje[MSG_SIZE] =
-                          "-Err. Jugador no esta en partida";
-                      send(i, mensaje, sizeof(mensaje), 0);
-                    } else if (other(player)->status == 3) {
-                      char mensaje[MSG_SIZE] =
-                          "+Ok. Esperando que finalice el otro jugador.";
-                      send(i, mensaje, sizeof(mensaje), 0);
-                    } else if (other(player)->status == 4) {
-                      if (player->valor == other(player)->valor ||
-                          (player->valor > player->partida->max &&
-                           other(player)->valor > player->partida->max)) {
-                        char mensaje[MSG_SIZE];
-                        sprintf(mensaje,
-                                "+Ok. Jugador %s y Jugador %s habéis empatado "
-                                "la partida.",
-                                player->nombre, other(player)->nombre);
-                        send(i, mensaje, sizeof(mensaje), 0);
-                        send(other(player)->id, mensaje, sizeof(mensaje), 0);
-                        liberarPartida(player->partida, arrayPartidas,
-                                       &numPartidas);
                       } else {
-                        char mensaje[MSG_SIZE];
-                        sprintf(mensaje,
-                                "+Ok. Jugador %s ha ganado la partida.",
-                                ganador(player->partida)->nombre);
+                        char mensaje[MSG_SIZE] = "-Ok. Has pasado turno";
                         send(i, mensaje, sizeof(mensaje), 0);
-                        send(other(player)->id, mensaje, sizeof(mensaje), 0);
-                        liberarPartida(player->partida, arrayPartidas,
-                                       &numPartidas);
+                        sprintf(mensaje,
+                                "-Ok. El otro jugador ha saltado turno");
+                        struct jugador *otherP = other(player);
+                        send(otherP->id, mensaje, sizeof(mensaje), 0);
                       }
+                    } else if (strcmp(instruccion, "PLANTARME") == 0) {
+                      if (player->status != 3) {
+                        char mensaje[MSG_SIZE] =
+                            "-Err. Jugador no esta en partida";
+                        send(i, mensaje, sizeof(mensaje), 0);
+                      } else if (other(player)->status == 3) {
+                        char mensaje[MSG_SIZE] =
+                            "+Ok. Esperando que finalice el otro jugador.";
+                        send(i, mensaje, sizeof(mensaje), 0);
+                      } else if (other(player)->status == 4) {
+                        if (player->valor == other(player)->valor ||
+                            (player->valor > player->partida->max &&
+                             other(player)->valor > player->partida->max)) {
+                          char mensaje[MSG_SIZE * 3];
+                          sprintf(
+                              mensaje,
+                              "+Ok. Jugador %s y Jugador %s habéis empatado "
+                              "la partida.",
+                              player->nombre, other(player)->nombre);
+                          send(i, mensaje, sizeof(mensaje), 0);
+                          send(other(player)->id, mensaje, sizeof(mensaje), 0);
+                          liberarPartida(player->partida, arrayPartidas,
+                                         &numPartidas);
+                        } else {
+                          char mensaje[MSG_SIZE * 2];
+                          sprintf(mensaje,
+                                  "+Ok. Jugador %s ha ganado la partida.",
+                                  ganador(player->partida)->nombre);
+                          send(i, mensaje, sizeof(mensaje), 0);
+                          send(other(player)->id, mensaje, sizeof(mensaje), 0);
+                          liberarPartida(player->partida, arrayPartidas,
+                                         &numPartidas);
+                        }
+                      }
+                    } else {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "Instruccion no reconocida\n");
+                      send(i, buffer, sizeof(buffer), 0);
                     }
                   } else {
-                    bzero(buffer, sizeof(buffer));
-                    strcpy(buffer, "Instruccion no reconocida\n");
-                    send(i, buffer, sizeof(buffer), 0);
+                    char mensaje[MSG_SIZE] = "-Ok. No es tu turno";
+                    send(i, mensaje, sizeof(mensaje), 0);
                   }
                 } else {
-                  char mensaje[MSG_SIZE] = "-Ok. No es tu turno";
-                  send(i, mensaje, sizeof(mensaje), 0);
+                  bzero(buffer, sizeof(buffer));
+                  strcpy(buffer, "Instruccion no reconocida\n");
+                  send(i, buffer, sizeof(buffer), 0);
                 }
               }
             }

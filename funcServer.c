@@ -150,9 +150,10 @@ int registerUser(const char *username, const char *passwd) {
   return 0;
 }
 
-struct jugador *SearchPlayer(int id,int *numClientes,struct jugador arrayClientes[]){
-  for(int i=0;i<*numClientes;i++){
-    if(id==arrayClientes[i].id){
+struct jugador *SearchPlayer(int id, int *numClientes,
+                             struct jugador arrayClientes[]) {
+  for (int i = 0; i < *numClientes; i++) {
+    if (id == arrayClientes[i].id) {
       return &arrayClientes[i];
     }
   }
@@ -160,132 +161,123 @@ struct jugador *SearchPlayer(int id,int *numClientes,struct jugador arrayCliente
   exit(-1);
 }
 
-int noTirar(struct jugador *player){
-  if(player->status!=3){
+int noTirar(struct jugador *player) {
+  if (player->status != 3) {
     return -1;
   }
-  if(player->contador>0){
+  if (player->contador > 0) {
     player->contador--;
-    player->partida->turno=IncTurno(player->partida->turno);
+    player->partida->turno = IncTurno(player->partida->turno);
+    return 0;
+  } else {
     return 0;
   }
-    else{
-      return 0;
-    }
 }
 
-
-int IncTurno(int turno){
-  turno+=1;
-  turno=((turno-1)%2)+1;
+int IncTurno(int turno) {
+  turno += 1;
+  turno = ((turno - 1) % 2) + 1;
   return turno;
 }
 
-int TirarDados(struct jugador* player,int dados){
+int TirarDados(struct jugador *player, int dados) {
 
-
-  if(player->status!=3){
+  if (player->status != 3) {
     return -1;
   }
 
-
-  int sum=0;
-  for(int i=0;i<dados;i++){
-    sum+=(rand()%6)+1;
+  int sum = 0;
+  for (int i = 0; i < dados; i++) {
+    sum += (rand() % 6) + 1;
   }
 
-
-  player->partida->turno=IncTurno(player->partida->turno);
-  player->valor+=sum;
+  player->partida->turno = IncTurno(player->partida->turno);
+  player->valor += sum;
   return sum;
 }
 
-struct jugador *other(struct jugador *player){
+struct jugador *other(struct jugador *player) {
 
-  if(player->partida==NULL){
+  if (player->partida == NULL) {
     printf("Se ha intentado acceder a una partida NULL");
     exit(-1);
   }
 
-  if(player->partida->p1->id==player->id){
+  if (player->partida->p1->id == player->id) {
     return player->partida->p2;
-  }
-  else
+  } else
     return player->partida->p1;
 }
 
-struct jugador* turn(int turno,struct partida *partida){
-  if(partida!=NULL){
+struct jugador *turn(int turno, struct partida *partida) {
+  if (partida != NULL) {
     printf("Se ha intentado acceder a una partida NULL");
     exit(-1);
   }
-  if(turno==1)
+  if (turno == 1)
     return partida->p1;
   else
     return partida->p2;
 }
 
-
-void InicializarPartidas(struct partida arrayPartidas[],int numPartidas){
-  for(int i=0;i<numPartidas;i++){
-    arrayPartidas[i].p1=NULL;
-    arrayPartidas[i].p2=NULL;
-    arrayPartidas[i].turno=1;
-    arrayPartidas[i].max=(rand()%140)+61;
+void InicializarPartidas(struct partida arrayPartidas[], int numPartidas) {
+  for (int i = 0; i < numPartidas; i++) {
+    arrayPartidas[i].p1 = NULL;
+    arrayPartidas[i].p2 = NULL;
+    arrayPartidas[i].turno = 1;
+    arrayPartidas[i].max = (rand() % 140) + 61;
   }
 }
 
-
-struct jugador *ganador(struct partida *partida){
-  if(partida->p1->valor>partida->max)
+struct jugador *ganador(struct partida *partida) {
+  if (partida->p1->valor > partida->max)
     return partida->p2;
-  else if(partida->p2->valor>partida->max)
+  else if (partida->p2->valor > partida->max)
     return partida->p1;
-  else if(partida->p1->valor>partida->p2->valor)
+  else if (partida->p1->valor > partida->p2->valor)
     return partida->p1;
-  else  
+  else
     return partida->p2;
 }
 
-
 // funcServer.c
 
-void liberarPartida(struct partida *partidaTerminada, struct partida arrayPartidas[], int *numPartidas) {
-    if (partidaTerminada->p1 != NULL) {
-        partidaTerminada->p1->status = 2;
-        partidaTerminada->p1->partida = NULL;
-        partidaTerminada->p1->valor = 0;
-    }
-    if (partidaTerminada->p2 != NULL) {
-        partidaTerminada->p2->status = 2;
-        partidaTerminada->p2->partida = NULL;
-        partidaTerminada->p2->valor = 0;
-    }
+void liberarPartida(struct partida *partidaTerminada,
+                    struct partida arrayPartidas[], int *numPartidas) {
+  if (partidaTerminada->p1 != NULL) {
+    partidaTerminada->p1->status = 2;
+    partidaTerminada->p1->partida = NULL;
+    partidaTerminada->p1->valor = 0;
+  }
+  if (partidaTerminada->p2 != NULL) {
+    partidaTerminada->p2->status = 2;
+    partidaTerminada->p2->partida = NULL;
+    partidaTerminada->p2->valor = 0;
+  }
 
-
-    int indicePartida=-1;
-    for (int i = 0; i < *numPartidas; i++) {
-        if (&arrayPartidas[i] == partidaTerminada) {
-            indicePartida = i;
-            break;
-        }
+  int indicePartida = -1;
+  for (int i = 0; i < *numPartidas; i++) {
+    if (&arrayPartidas[i] == partidaTerminada) {
+      indicePartida = i;
+      break;
     }
+  }
 
-    if (indicePartida == -1) {
-        fprintf(stderr, "Error: La partida a liberar no se encontró en el array.\n");
-        return;
-    }
+  if (indicePartida == -1) {
+    fprintf(stderr,
+            "Error: La partida a liberar no se encontró en el array.\n");
+    return;
+  }
 
-    for (int i = indicePartida; i < (*numPartidas - 1); i++) {
-        arrayPartidas[i] = arrayPartidas[i + 1];
-    }
-    (*numPartidas)--;
+  for (int i = indicePartida; i < (*numPartidas - 1); i++) {
+    arrayPartidas[i] = arrayPartidas[i + 1];
+  }
+  (*numPartidas)--;
 
-    // 6. Limpiar el último hueco (que ahora está duplicado y es inaccesible)
-    if (*numPartidas >= 0) {
-        arrayPartidas[*numPartidas].p1 = NULL;
-        arrayPartidas[*numPartidas].p2 = NULL;
-        arrayPartidas[*numPartidas].max=(rand()%140)+61;
-    }
-
+  // 6. Limpiar el último hueco (que ahora está duplicado y es inaccesible)
+  if (*numPartidas >= 0) {
+    arrayPartidas[*numPartidas].p1 = NULL;
+    arrayPartidas[*numPartidas].p2 = NULL;
+    arrayPartidas[*numPartidas].max = (rand() % 140) + 61;
+  }
 }
