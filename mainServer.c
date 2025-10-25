@@ -430,6 +430,9 @@ int main() {
                       } else if (other(player)->status == 3) {
                         char mensaje[MSG_SIZE] =
                             "+Ok. Esperando que finalice el otro jugador.";
+                        player->status = 4;
+                        player->partida->turno =
+                            IncTurno(player->partida->turno);
                         send(i, mensaje, sizeof(mensaje), 0);
                       } else if (other(player)->status == 4) {
                         if (player->valor == other(player)->valor ||
