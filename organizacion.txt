@@ -1,19 +1,19 @@
 Flujo
--Conectar al cliente
--Login
-	-Iniciar Sesion
+-Conectar al cliente (Hecho)
+-Login (Hecho)
+	-Iniciar Sesion (Hecho)
 	-Registrarse (Hecho)
 
--Buscar Sala
-	-Max 10 Salas
+-Buscar Sala (Hecho)
+	-Max 10 Salas (Hecho)
 
 
 -Juego
-	-Generar numero objetivo (60-200)
-	-Tirar 1 o 2 dados
-	-Plantarse
-	-No tirar (max 3 veces)
--Salir
+	-Generar numero objetivo (60-200) (Hecho)
+	-Tirar 1 o 2 dados (Hecho)
+	-Plantarse (Hecho pero esta roto)
+	-No tirar (max 3 veces) (Hecho)
+-Salir (Hecho)
 
 Moonshot:
  - Encriptar contraseñas
