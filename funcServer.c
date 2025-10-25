@@ -52,7 +52,7 @@ void salirCliente(int socket, fd_set *readfds, int *numClientes,
   }
 
   bzero(buffer, sizeof(buffer));
-  printf("+Ok. Desconexión del cliente <%d>\n", socket);
+  printf("+Ok. Desconexión del cliente <%d>\n\n", socket);
 }
 
 int signInClient(const char *username, const char *passwd) {

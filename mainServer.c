@@ -21,7 +21,7 @@ int numClientes = 0;
 struct jugador arrayClientes[MAX_CLIENTS];
 void manejador(int signum) {
   (void)signum;
-  printf("\nSe ha recibido la señal sigint\n");
+  printf("\n+Ok. Se ha recibido la señal sigint\n\n");
   char buffer[MSG_SIZE];
   for (int j = 0; j < numClientes; j++) {
     bzero(buffer, sizeof(buffer));
@@ -95,8 +95,9 @@ int main() {
     exit(1);
   }
 
-  printf("+Ok. El servidor está esperando conexiones...\n"); // Inicializar los
-                                                             // conjuntos fd_set
+  printf(
+      "+Ok. El servidor está esperando conexiones...\n\n"); // Inicializar los
+                                                            // conjuntos fd_set
 
   FD_ZERO(&readfds);
   FD_ZERO(&auxfds);
