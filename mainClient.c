@@ -86,11 +86,13 @@ int main() {
       if (strcmp(buffer, "-Err. Demasiados clientes conectados") == 0)
         fin = 1;
 
-      if (strcmp(buffer, "-Err. Desconexión servidor") == 0)
+      if (strcmp(buffer, "+Ok. Desconexión del servidor") == 0)
         fin = 1;
 
-      printf("%s > ", playerName);
-      fflush(stdout);
+      if (fin == 0) {
+        printf("%s > ", playerName);
+        fflush(stdout);
+      }
     } else {
 
       // He introducido información por teclado
