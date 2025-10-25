@@ -150,6 +150,50 @@ int registerUser(const char *username, const char *passwd) {
   return 0;
 }
 
+int loginUser(const char *username, const char *passwd) {
+  sqlite3 *db;
+  char *zErrMsg = 0;
+  int rc;
+  char *sql;
+  size_t sql_size;
+  int user_exists = 0;
+
+  rc = sqlite3_open(USERS_DATABASE_FILE, &db);
+  if (rc) {
+    fprintf(stderr, "Error al abrir la base de datos: %s\n",
+            sqlite3_errmsg(db));
+    return -1;
+  }
+
+  sql_size =
+      strlen("SELECT * FROM USERS WHERE username = '' and password = '';") +
+      strlen(username) + strlen(passwd) + 1;
+
+  sql = malloc(sql_size);
+  if (!sql) {
+    sqlite3_close(db);
+    fprintf(stderr, "Error al declarar la consulta\n");
+    return -1;
+  }
+
+  sprintf(sql, "SELECT * FROM USERS WHERE username = '%s' and password = '%s';",
+          username, passwd);
+  rc = sqlite3_exec(db, sql, callback, &user_exists, &zErrMsg);
+
+  if (rc != SQLITE_OK) {
+    fprintf(stderr, "SQL error: %s\n", zErrMsg);
+    sqlite3_free(zErrMsg);
+    free(sql);
+    sqlite3_close(db);
+    return -1;
+  }
+
+  free(sql);
+  sqlite3_close(db);
+
+  return user_exists;
+}
+
 struct jugador *SearchPlayer(int id, int *numClientes,
                              struct jugador arrayClientes[]) {
   for (int i = 0; i < *numClientes; i++) {

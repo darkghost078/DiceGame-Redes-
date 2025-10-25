@@ -31,6 +31,7 @@ int TirarDados(struct jugador *player, int dados);
 int signInClient(const char *username, const char *passwd);
 int checkUser(const char *username);
 int registerUser(const char *username, const char *passwd);
+int loginUser(const char *username, const char *passwd);
 struct jugador *other(struct jugador *player);
 struct jugador *turn(int turno, struct partida *partida);
 struct jugador *ganador(struct partida *partida);

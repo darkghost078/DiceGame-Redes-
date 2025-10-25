@@ -213,6 +213,7 @@ int main() {
 
                     else if (flag == 1) {
                       strcpy(player->nombre, user);
+                      player->status = 1;
                       bzero(buffer, sizeof(buffer));
                       strcpy(buffer, "-Ok. Usuario Correcto");
                       send(i, buffer, sizeof(buffer), 0);
@@ -231,9 +232,48 @@ int main() {
 
                   // Log In Function p2
                 } else if (strcmp(instruccion, "PASSWORD") == 0) {
-                  bzero(buffer, sizeof(buffer));
-                  strcpy(buffer, instruccion);
-                  send(i, buffer, sizeof(buffer), 0);
+                  if (player->status == 1) {
+
+                    char *token;
+                    char passwd[MSG_SIZE];
+                    strcpy(passwd, "EMPTY_PASSWORD");
+
+                    token = strtok(instruccionCompleta, " ");
+                    if ((token = strtok(NULL, " ")) != NULL) {
+                      strcpy(passwd, token);
+                    }
+
+                    if (strcmp(passwd, "EMPTY_PASSWORD") != 0) {
+                      int flag = loginUser(player->nombre, passwd);
+                      if (flag == 0) {
+                        bzero(buffer, sizeof(buffer));
+                        strcpy(buffer, "-Err. Contraseña Incorrecta");
+                        send(i, buffer, sizeof(buffer), 0);
+                      }
+
+                      else if (flag == 1) {
+                        player->status = 2;
+                        bzero(buffer, sizeof(buffer));
+                        strcpy(buffer, "-Ok. Usuario Correcto");
+                        send(i, buffer, sizeof(buffer), 0);
+                      }
+
+                      else {
+                        bzero(buffer, sizeof(buffer));
+                        strcpy(buffer, "-Err. Error Fatal");
+                        send(i, buffer, sizeof(buffer), 0);
+                      }
+                    } else {
+                      bzero(buffer, sizeof(buffer));
+                      strcpy(buffer, "-Err. Mal formato, usa: USUARIO usuario");
+                      send(i, buffer, sizeof(buffer), 0);
+                    }
+                  } else {
+                    bzero(buffer, sizeof(buffer));
+                    strcpy(buffer,
+                           "-Err. Usa para identificarte: USUARIO usuario");
+                    send(i, buffer, sizeof(buffer), 0);
+                  }
 
                   // Sign In function
                 } else if (strcmp(instruccion, "REGISTRO") == 0) {
@@ -413,7 +453,7 @@ int main() {
                   }
                 } else {
                   bzero(buffer, sizeof(buffer));
-                  strcpy(buffer, "Instruccion no reconocida\n");
+                  strcpy(buffer, "-Err. Instruccion no reconocida\n");
                   send(i, buffer, sizeof(buffer), 0);
                 }
               }
