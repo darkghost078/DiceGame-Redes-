@@ -15,7 +15,7 @@
 #include <unistd.h>
 
 void salirCliente(int socket, fd_set *readfds, int *numClientes,
-                  int arrayClientes[]) {
+                  struct jugador arrayClientes[]) {
 
   char buffer[250];
 
@@ -24,10 +24,10 @@ void salirCliente(int socket, fd_set *readfds, int *numClientes,
 
   // Re-estructurar el array de clientes
   for (int j = 0; j < (*numClientes) - 1; j++)
-    if (arrayClientes[j] == socket)
+    if (arrayClientes[j].id == socket)
       break;
   for (int j = 0; j < (*numClientes) - 1; j++)
-    (arrayClientes[j] = arrayClientes[j + 1]);
+    (arrayClientes[j].id = arrayClientes[j + 1].id);
 
   (*numClientes)--;
 
@@ -35,8 +35,8 @@ void salirCliente(int socket, fd_set *readfds, int *numClientes,
   sprintf(buffer, "Desconexión del cliente <%d>", socket);
 
   for (int j = 0; j < (*numClientes); j++)
-    if (arrayClientes[j] != socket)
-      send(arrayClientes[j], buffer, sizeof(buffer), 0);
+    if (arrayClientes[j].id != socket)
+      send(arrayClientes[j].id, buffer, sizeof(buffer), 0);
 }
 
 int signInClient(const char *username, const char *passwd) {
@@ -148,4 +148,144 @@ int registerUser(const char *username, const char *passwd) {
     return 1;
   }
   return 0;
+}
+
+struct jugador *SearchPlayer(int id,int *numClientes,struct jugador arrayClientes[]){
+  for(int i=0;i<*numClientes;i++){
+    if(id==arrayClientes[i].id){
+      return &arrayClientes[i];
+    }
+  }
+  printf("Se ha intentado buscar un jugador que no existe");
+  exit(-1);
+}
+
+int noTirar(struct jugador *player){
+  if(player->status!=3){
+    return -1;
+  }
+  if(player->contador>0){
+    player->contador--;
+    player->partida->turno=IncTurno(player->partida->turno);
+    return 0;
+  }
+    else{
+      return 0;
+    }
+}
+
+
+int IncTurno(int turno){
+  turno+=1;
+  turno=((turno-1)%2)+1;
+  return turno;
+}
+
+int TirarDados(struct jugador* player,int dados){
+
+
+  if(player->status!=3){
+    return -1;
+  }
+
+
+  int sum=0;
+  for(int i=0;i<dados;i++){
+    sum+=(rand()%6)+1;
+  }
+
+
+  player->partida->turno=IncTurno(player->partida->turno);
+  player->valor+=sum;
+  return sum;
+}
+
+struct jugador *other(struct jugador *player){
+
+  if(player->partida==NULL){
+    printf("Se ha intentado acceder a una partida NULL");
+    exit(-1);
+  }
+
+  if(player->partida->p1->id==player->id){
+    return player->partida->p2;
+  }
+  else
+    return player->partida->p1;
+}
+
+struct jugador* turn(int turno,struct partida *partida){
+  if(partida!=NULL){
+    printf("Se ha intentado acceder a una partida NULL");
+    exit(-1);
+  }
+  if(turno==1)
+    return partida->p1;
+  else
+    return partida->p2;
+}
+
+
+void InicializarPartidas(struct partida arrayPartidas[],int numPartidas){
+  for(int i=0;i<numPartidas;i++){
+    arrayPartidas[i].p1=NULL;
+    arrayPartidas[i].p2=NULL;
+    arrayPartidas[i].turno=1;
+    arrayPartidas[i].max=(rand()%140)+61;
+  }
+}
+
+
+struct jugador *ganador(struct partida *partida){
+  if(partida->p1->valor>partida->max)
+    return partida->p2;
+  else if(partida->p2->valor>partida->max)
+    return partida->p1;
+  else if(partida->p1->valor>partida->p2->valor)
+    return partida->p1;
+  else  
+    return partida->p2;
+}
+
+
+// funcServer.c
+
+void liberarPartida(struct partida *partidaTerminada, struct partida arrayPartidas[], int *numPartidas) {
+    if (partidaTerminada->p1 != NULL) {
+        partidaTerminada->p1->status = 2;
+        partidaTerminada->p1->partida = NULL;
+        partidaTerminada->p1->valor = 0;
+    }
+    if (partidaTerminada->p2 != NULL) {
+        partidaTerminada->p2->status = 2;
+        partidaTerminada->p2->partida = NULL;
+        partidaTerminada->p2->valor = 0;
+    }
+
+
+    int indicePartida=-1;
+    for (int i = 0; i < *numPartidas; i++) {
+        if (&arrayPartidas[i] == partidaTerminada) {
+            indicePartida = i;
+            break;
+        }
+    }
+
+    if (indicePartida == -1) {
+        fprintf(stderr, "Error: La partida a liberar no se encontró en el array.\n");
+        return;
+    }
+
+    for (int i = indicePartida; i < (*numPartidas - 1); i++) {
+        arrayPartidas[i] = arrayPartidas[i + 1];
+    }
+    (*numPartidas)--;
+
+    // 6. Limpiar el último hueco (que ahora está duplicado y es inaccesible)
+    if (*numPartidas >= 0) {
+        arrayPartidas[*numPartidas].p1 = NULL;
+        arrayPartidas[*numPartidas].p2 = NULL;
+        arrayPartidas[*numPartidas].max=(rand()%140)+61;
+    }
+
 }
