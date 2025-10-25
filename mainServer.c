@@ -139,7 +139,7 @@ int main() {
                 strcpy(arrayClientes[numClientes].nombre, "NO_NAME");
                 arrayClientes[numClientes].status = 0;
                 arrayClientes[numClientes].valor = 0;
-                arrayClientes[numClientes].contador = 0;
+                arrayClientes[numClientes].contador = 3;
                 arrayClientes[numClientes].partida = NULL;
                 numClientes++;
                 FD_SET(new_sd, &readfds);

@@ -212,7 +212,7 @@ int noTirar(struct jugador *player) {
   if (player->contador > 0) {
     player->contador--;
     player->partida->turno = IncTurno(player->partida->turno);
-    return 0;
+    return 1;
   } else {
     return 0;
   }
