@@ -216,7 +216,7 @@ int main() {
                         strcpy(player->nombre, user);
                         player->status = 1;
                         bzero(buffer, sizeof(buffer));
-                        strcpy(buffer, "-Ok. Usuario Correcto");
+                        strcpy(buffer, "+Ok. Usuario Correcto");
                         send(i, buffer, sizeof(buffer), 0);
                       }
 
@@ -230,6 +230,10 @@ int main() {
                       strcpy(buffer, "-Err. Mal formato, usa: USUARIO usuario");
                       send(i, buffer, sizeof(buffer), 0);
                     }
+                  } else {
+                    bzero(buffer, sizeof(buffer));
+                    strcpy(buffer, "-Err. Ya has iniciado sesión");
+                    send(i, buffer, sizeof(buffer), 0);
                   }
 
                   // Log In Function p2
@@ -256,7 +260,7 @@ int main() {
                       else if (flag == 1) {
                         player->status = 2;
                         bzero(buffer, sizeof(buffer));
-                        strcpy(buffer, "-Ok. Usuario Correcto");
+                        strcpy(buffer, "+Ok. Contraseña Correcta");
                         send(i, buffer, sizeof(buffer), 0);
                       }
 
@@ -303,7 +307,7 @@ int main() {
                     int flag = signInClient(user, passwd);
                     if (flag == 0) {
                       bzero(buffer, sizeof(buffer));
-                      strcpy(buffer, "-Ok. Usuario Registrado");
+                      strcpy(buffer, "+Ok. Usuario Registrado");
                       send(i, buffer, sizeof(buffer), 0);
                     }
 
@@ -348,6 +352,14 @@ int main() {
                                  SearchPlayer(i, &numClientes, arrayClientes)) {
                     arrayPartidas[numPartidas].p2 =
                         SearchPlayer(i, &numClientes, arrayClientes);
+
+                    arrayPartidas[numPartidas].p1->partida =
+                        &arrayPartidas[numPartidas];
+                    arrayPartidas[numPartidas].p2->partida =
+                        &arrayPartidas[numPartidas];
+                    arrayPartidas[numPartidas].p1->status = 3;
+                    arrayPartidas[numPartidas].p2->status = 3;
+
                     char mensaje[MSG_SIZE];
                     sprintf(mensaje,
                             "+Ok. Empieza la partida. NÚMERO OBJETIVO: %d",
@@ -382,10 +394,10 @@ int main() {
                         }
                         char mensaje[MSG_SIZE];
                         sprintf(mensaje,
-                                "-Ok. El jugador ha sacado %d, llevas %d", res,
+                                "+Ok. El jugador ha sacado %d, llevas %d", res,
                                 player->valor);
                         send(player->id, mensaje, sizeof(mensaje), 0);
-                        sprintf(mensaje, "-Ok. El otro jugador ha sacado %d",
+                        sprintf(mensaje, "+Ok. El otro jugador ha sacado %d",
                                 res);
                         struct jugador *otherP = other(player);
                         send(otherP->id, mensaje, sizeof(mensaje), 0);
@@ -403,10 +415,10 @@ int main() {
                             "-Err. Jugador no esta en partida";
                         send(i, mensaje, sizeof(mensaje), 0);
                       } else {
-                        char mensaje[MSG_SIZE] = "-Ok. Has pasado turno";
+                        char mensaje[MSG_SIZE] = "+Ok. Has pasado turno";
                         send(i, mensaje, sizeof(mensaje), 0);
                         sprintf(mensaje,
-                                "-Ok. El otro jugador ha saltado turno");
+                                "+Ok. El otro jugador ha saltado turno");
                         struct jugador *otherP = other(player);
                         send(otherP->id, mensaje, sizeof(mensaje), 0);
                       }
@@ -450,7 +462,7 @@ int main() {
                       send(i, buffer, sizeof(buffer), 0);
                     }
                   } else {
-                    char mensaje[MSG_SIZE] = "-Ok. No es tu turno";
+                    char mensaje[MSG_SIZE] = "+Ok. No es tu turno";
                     send(i, mensaje, sizeof(mensaje), 0);
                   }
                 } else {

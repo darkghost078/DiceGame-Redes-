@@ -254,7 +254,7 @@ struct jugador *other(struct jugador *player) {
 }
 
 struct jugador *turn(int turno, struct partida *partida) {
-  if (partida != NULL) {
+  if (partida == NULL) {
     printf("Se ha intentado acceder a una partida NULL");
     exit(-1);
   }
