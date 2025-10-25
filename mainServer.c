@@ -19,20 +19,21 @@ fd_set readfds;
 int sd;
 int numClientes = 0;
 struct jugador arrayClientes[MAX_CLIENTS];
-void manejador (int signum){
-    printf("\nSe ha recibido la señal sigint\n");
-    char buffer[MSG_SIZE];
-    for (int j = 0; j < numClientes; j++) {
-      bzero(buffer, sizeof(buffer));
-      strcpy(buffer, "Desconexión servidor\n");
-      send(arrayClientes[j].id, buffer, sizeof(buffer), 0);
-      close(arrayClientes[j].id);
-      FD_CLR(arrayClientes[j].id, &readfds);
-    }
-    close(sd);
-    exit(-1);
+void manejador(int signum) {
+  printf("\nSe ha recibido la señal sigint\n");
+  char buffer[MSG_SIZE];
+  for (int j = 0; j < numClientes; j++) {
+    bzero(buffer, sizeof(buffer));
+    strcpy(buffer, "Desconexión servidor\n");
+    send(arrayClientes[j].id, buffer, sizeof(buffer), 0);
+    close(arrayClientes[j].id);
+    FD_CLR(arrayClientes[j].id, &readfds);
+  }
+  close(sd);
+  exit(-1);
 
-    //Implementar lo que se desee realizar cuando ocurra la excepción de ctrl+c en el servidor
+  // Implementar lo que se desee realizar cuando ocurra la excepción de ctrl+c
+  // en el servidor
 }
 /*
  * El servidor ofrece el servicio de un chat
@@ -52,7 +53,7 @@ int main() {
   int recibidos;
   int on;
   int numPartidas = 0;
-  struct partida arrayPartidas[MAX_CLIENTS/2];
+  struct partida arrayPartidas[MAX_CLIENTS / 2];
   srand(time(0));
   /* --------------------------------------------------
     Se abre el socket
@@ -101,12 +102,12 @@ int main() {
   FD_SET(sd, &readfds);
   FD_SET(0, &readfds);
 
-  // Capturamos la señal SIGINT (Ctrl+c)  
+  // Capturamos la señal SIGINT (Ctrl+c)
   signal(SIGINT, manejador);
   /*-----------------------------------------------------------------------
     El servidor acepta una petición
   ------------------------------------------------------------------------ */
-  InicializarPartidas(arrayPartidas,numPartidas);
+  InicializarPartidas(arrayPartidas, numPartidas);
   while (1) {
 
     // Esperamos recibir mensajes de los clientes (nuevas conexiones o mensajes
@@ -175,7 +176,8 @@ int main() {
           } else // escribe un cliente
           {
             bzero(buffer, sizeof(buffer));
-            struct jugador *player=SearchPlayer(i,&numClientes,arrayClientes);
+            struct jugador *player =
+                SearchPlayer(i, &numClientes, arrayClientes);
             recibidos = recv(i, buffer, sizeof(buffer), 0);
             if (recibidos > 0) {
               buffer[strcspn(buffer, "\n")] = '\0';
@@ -187,11 +189,14 @@ int main() {
 
                 if (strcmp(instruccion, "SALIR") == 0) {
                   salirCliente(i, &readfds, &numClientes, arrayClientes);
-                } else if (strcmp(instruccion, "USUARIO") == 0) {
 
+                  // Log In Function p1
+                } else if (strcmp(instruccion, "USUARIO") == 0) {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, "usuario recibido");
                   send(i, buffer, sizeof(buffer), 0);
+
+                  // Log In Function p2
                 } else if (strcmp(instruccion, "PASSWORD") == 0) {
                   bzero(buffer, sizeof(buffer));
                   strcpy(buffer, instruccion);
@@ -229,7 +234,7 @@ int main() {
 
                     else if (flag == 1) {
                       bzero(buffer, sizeof(buffer));
-                      strcpy(buffer, "-Err. Usuario Ya Existente");  
+                      strcpy(buffer, "-Err. Usuario Ya Existente");
                       send(i, buffer, sizeof(buffer), 0);
                     }
 
@@ -253,103 +258,123 @@ int main() {
                 }
 
                 else if (strcmp(instruccion, "INICIAR-PARTIDA") == 0) {
-                  if(player->status!=2){
-                    char mensaje[MSG_SIZE]="-Err. Jugador no esta listo";
+                  if (player->status != 2) {
+                    char mensaje[MSG_SIZE] = "-Err. Jugador no esta listo";
                     send(i, mensaje, sizeof(mensaje), 0);
-                  }
-                  else if(arrayPartidas[numPartidas].p1==NULL && arrayPartidas[numPartidas].p2==NULL){
-                    arrayPartidas[numPartidas].p1=SearchPlayer(i,&numClientes,arrayClientes);
-                    char mensaje[MSG_SIZE]="+Ok. Esperando otro jugador";
+                  } else if (arrayPartidas[numPartidas].p1 == NULL &&
+                             arrayPartidas[numPartidas].p2 == NULL) {
+                    arrayPartidas[numPartidas].p1 =
+                        SearchPlayer(i, &numClientes, arrayClientes);
+                    char mensaje[MSG_SIZE] = "+Ok. Esperando otro jugador";
                     send(i, mensaje, sizeof(mensaje), 0);
-                  }
-                  else if(arrayPartidas[numPartidas].p1!=NULL && arrayPartidas[numPartidas].p2==NULL && arrayPartidas[numPartidas].p1!=SearchPlayer(i,&numClientes,arrayClientes)){
-                    arrayPartidas[numPartidas].p2=SearchPlayer(i,&numClientes,arrayClientes);
+                  } else if (arrayPartidas[numPartidas].p1 != NULL &&
+                             arrayPartidas[numPartidas].p2 == NULL &&
+                             arrayPartidas[numPartidas].p1 !=
+                                 SearchPlayer(i, &numClientes, arrayClientes)) {
+                    arrayPartidas[numPartidas].p2 =
+                        SearchPlayer(i, &numClientes, arrayClientes);
                     char mensaje[MSG_SIZE];
-                    sprintf(mensaje,"+Ok. Empieza la partida. NÚMERO OBJETIVO: %d",arrayPartidas[numPartidas].max);
+                    sprintf(mensaje,
+                            "+Ok. Empieza la partida. NÚMERO OBJETIVO: %d",
+                            arrayPartidas[numPartidas].max);
                     send(i, mensaje, sizeof(mensaje), 0);
-                    send(other(SearchPlayer(i,&numClientes,arrayClientes))->id, mensaje, sizeof(mensaje), 0);
+                    send(
+                        other(SearchPlayer(i, &numClientes, arrayClientes))->id,
+                        mensaje, sizeof(mensaje), 0);
                     numPartidas++;
 
-                  }
-                  else{
-                    char mensaje[MSG_SIZE]="-Err. Ya estas en cola";
+                  } else {
+                    char mensaje[MSG_SIZE] = "-Err. Ya estas en cola";
                     send(i, mensaje, sizeof(mensaje), 0);
                   }
-                } else if(turn(player->partida->turno,player->partida)->id==player->id){
-                    if (strcmp(instruccion, "TIRAR-DADOS") == 0) {
-                    char *numDados=strtok(buffer," ");
+                } else if (turn(player->partida->turno, player->partida)->id ==
+                           player->id) {
+                  if (strcmp(instruccion, "TIRAR-DADOS") == 0) {
+                    char *numDados = strtok(buffer, " ");
 
-                    if((numDados=strtok(NULL," "))==NULL){
-                      char mensaje[MSG_SIZE]="-Err. No se ha insertado numero de dados";
+                    if ((numDados = strtok(NULL, " ")) == NULL) {
+                      char mensaje[MSG_SIZE] =
+                          "-Err. No se ha insertado numero de dados";
                       send(i, mensaje, sizeof(mensaje), 0);
-                    }
-                    else {
-                      int res=TirarDados(player,atoi(numDados));
-                      if(res==-1){
-                        char mensaje[MSG_SIZE]="-Err. Jugador no esta en partida";
+                    } else {
+                      int res = TirarDados(player, atoi(numDados));
+                      if (res == -1) {
+                        char mensaje[MSG_SIZE] =
+                            "-Err. Jugador no esta en partida";
                         send(i, mensaje, sizeof(mensaje), 0);
                       }
                       char mensaje[MSG_SIZE];
-                      sprintf(mensaje,"-Ok. El jugador ha sacado %d, llevas %d",res,player->valor);
+                      sprintf(mensaje,
+                              "-Ok. El jugador ha sacado %d, llevas %d", res,
+                              player->valor);
                       send(player->id, mensaje, sizeof(mensaje), 0);
-                      sprintf(mensaje,"-Ok. El otro jugador ha sacado %d",res);
-                      struct jugador *otherP=other(player);
+                      sprintf(mensaje, "-Ok. El otro jugador ha sacado %d",
+                              res);
+                      struct jugador *otherP = other(player);
                       send(otherP->id, mensaje, sizeof(mensaje), 0);
                     }
-
 
                   } else if (strcmp(instruccion, "NO-TIRAR-DADOS") == 0) {
                     bzero(buffer, sizeof(buffer));
                     strcpy(buffer, instruccion);
-                    int res=noTirar(player);
-                    if(res==0){
-                      char mensaje[MSG_SIZE]="-Err. Limite de no tirar dados alcanzado";
+                    int res = noTirar(player);
+                    if (res == 0) {
+                      char mensaje[MSG_SIZE] =
+                          "-Err. Limite de no tirar dados alcanzado";
                       send(i, mensaje, sizeof(mensaje), 0);
-                    }
-                    else if(res==-1){
-                      char mensaje[MSG_SIZE]="-Err. Jugador no esta en partida";
+                    } else if (res == -1) {
+                      char mensaje[MSG_SIZE] =
+                          "-Err. Jugador no esta en partida";
                       send(i, mensaje, sizeof(mensaje), 0);
-                    }
-                    else{
-                      char mensaje[MSG_SIZE]="-Ok. Has pasado turno";
+                    } else {
+                      char mensaje[MSG_SIZE] = "-Ok. Has pasado turno";
                       send(i, mensaje, sizeof(mensaje), 0);
-                      sprintf(mensaje,"-Ok. El otro jugador ha saltado turno");
-                      struct jugador *otherP=other(player);
+                      sprintf(mensaje, "-Ok. El otro jugador ha saltado turno");
+                      struct jugador *otherP = other(player);
                       send(otherP->id, mensaje, sizeof(mensaje), 0);
                     }
 
                   } else if (strcmp(instruccion, "PLANTARME") == 0) {
-                        if(player->status!=3){
-                          char mensaje[MSG_SIZE]="-Err. Jugador no esta en partida";
-                          send(i, mensaje, sizeof(mensaje), 0);
-                        }else if(other(player)->status==3) {
-                          char mensaje[MSG_SIZE]="+Ok. Esperando que finalice el otro jugador.";
-                          send(i, mensaje, sizeof(mensaje), 0);
-                        }else if(other(player)->status==4){
-                          if(player->valor==other(player)->valor || (player->valor>player->partida->max && other(player)->valor>player->partida->max)){
-                            char mensaje[MSG_SIZE];
-                            sprintf(mensaje,"+Ok. Jugador %s y Jugador %s habéis empatado la partida.",player->nombre,other(player)->nombre);
-                            send(i, mensaje, sizeof(mensaje), 0);
-                            send(other(player)->id, mensaje, sizeof(mensaje), 0);
-                            liberarPartida(player->partida, arrayPartidas, &numPartidas);
-                          }
-                          else{
-                            char mensaje[MSG_SIZE];
-                            sprintf(mensaje,"+Ok. Jugador %s ha ganado la partida.",ganador(player->partida)->nombre);
-                            send(i, mensaje, sizeof(mensaje), 0);
-                            send(other(player)->id, mensaje, sizeof(mensaje), 0);
-                            liberarPartida(player->partida, arrayPartidas, &numPartidas);
-                          }
-                        }
+                    if (player->status != 3) {
+                      char mensaje[MSG_SIZE] =
+                          "-Err. Jugador no esta en partida";
+                      send(i, mensaje, sizeof(mensaje), 0);
+                    } else if (other(player)->status == 3) {
+                      char mensaje[MSG_SIZE] =
+                          "+Ok. Esperando que finalice el otro jugador.";
+                      send(i, mensaje, sizeof(mensaje), 0);
+                    } else if (other(player)->status == 4) {
+                      if (player->valor == other(player)->valor ||
+                          (player->valor > player->partida->max &&
+                           other(player)->valor > player->partida->max)) {
+                        char mensaje[MSG_SIZE];
+                        sprintf(mensaje,
+                                "+Ok. Jugador %s y Jugador %s habéis empatado "
+                                "la partida.",
+                                player->nombre, other(player)->nombre);
+                        send(i, mensaje, sizeof(mensaje), 0);
+                        send(other(player)->id, mensaje, sizeof(mensaje), 0);
+                        liberarPartida(player->partida, arrayPartidas,
+                                       &numPartidas);
+                      } else {
+                        char mensaje[MSG_SIZE];
+                        sprintf(mensaje,
+                                "+Ok. Jugador %s ha ganado la partida.",
+                                ganador(player->partida)->nombre);
+                        send(i, mensaje, sizeof(mensaje), 0);
+                        send(other(player)->id, mensaje, sizeof(mensaje), 0);
+                        liberarPartida(player->partida, arrayPartidas,
+                                       &numPartidas);
+                      }
+                    }
                   } else {
                     bzero(buffer, sizeof(buffer));
                     strcpy(buffer, "Instruccion no reconocida\n");
                     send(i, buffer, sizeof(buffer), 0);
                   }
-                }
-                else{
-                    char mensaje[MSG_SIZE]="-Ok. No es tu turno";
-                    send(i, mensaje, sizeof(mensaje), 0);
+                } else {
+                  char mensaje[MSG_SIZE] = "-Ok. No es tu turno";
+                  send(i, mensaje, sizeof(mensaje), 0);
                 }
               }
             }
