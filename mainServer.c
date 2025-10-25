@@ -108,7 +108,7 @@ int main() {
   /*-----------------------------------------------------------------------
     El servidor acepta una petición
   ------------------------------------------------------------------------ */
-  InicializarPartidas(arrayPartidas, numPartidas);
+  InicializarPartidas(arrayPartidas, MAX_CLIENTS / 2);
   while (1) {
 
     // Esperamos recibir mensajes de los clientes (nuevas conexiones o mensajes
@@ -194,40 +194,42 @@ int main() {
 
                   // Log In Function p1
                 } else if (strcmp(instruccion, "USUARIO") == 0) {
-                  char *token;
-                  char user[MSG_SIZE];
-                  strcpy(user, "EMPTY_USER");
+                  if ((player->status == 0) || (player->status == 1)) {
+                    char *token;
+                    char user[MSG_SIZE];
+                    strcpy(user, "EMPTY_USER");
 
-                  token = strtok(instruccionCompleta, " ");
-                  if ((token = strtok(NULL, " ")) != NULL) {
-                    strcpy(user, token);
-                  }
-
-                  if (strcmp(user, "EMPTY_USER") != 0) {
-                    int flag = checkUser(user);
-                    if (flag == 0) {
-                      bzero(buffer, sizeof(buffer));
-                      strcpy(buffer, "-Err. Usuario Incorrecto");
-                      send(i, buffer, sizeof(buffer), 0);
+                    token = strtok(instruccionCompleta, " ");
+                    if ((token = strtok(NULL, " ")) != NULL) {
+                      strcpy(user, token);
                     }
 
-                    else if (flag == 1) {
-                      strcpy(player->nombre, user);
-                      player->status = 1;
-                      bzero(buffer, sizeof(buffer));
-                      strcpy(buffer, "-Ok. Usuario Correcto");
-                      send(i, buffer, sizeof(buffer), 0);
-                    }
+                    if (strcmp(user, "EMPTY_USER") != 0) {
+                      int flag = checkUser(user);
+                      if (flag == 0) {
+                        bzero(buffer, sizeof(buffer));
+                        strcpy(buffer, "-Err. Usuario Incorrecto");
+                        send(i, buffer, sizeof(buffer), 0);
+                      }
 
-                    else {
+                      else if (flag == 1) {
+                        strcpy(player->nombre, user);
+                        player->status = 1;
+                        bzero(buffer, sizeof(buffer));
+                        strcpy(buffer, "-Ok. Usuario Correcto");
+                        send(i, buffer, sizeof(buffer), 0);
+                      }
+
+                      else {
+                        bzero(buffer, sizeof(buffer));
+                        strcpy(buffer, "-Err. Error Fatal");
+                        send(i, buffer, sizeof(buffer), 0);
+                      }
+                    } else {
                       bzero(buffer, sizeof(buffer));
-                      strcpy(buffer, "-Err. Error Fatal");
+                      strcpy(buffer, "-Err. Mal formato, usa: USUARIO usuario");
                       send(i, buffer, sizeof(buffer), 0);
                     }
-                  } else {
-                    bzero(buffer, sizeof(buffer));
-                    strcpy(buffer, "-Err. Mal formato, usa: USUARIO usuario");
-                    send(i, buffer, sizeof(buffer), 0);
                   }
 
                   // Log In Function p2
