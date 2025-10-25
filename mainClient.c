@@ -27,7 +27,7 @@ int main() {
   ---------------------------------------------------*/
   sd = socket(AF_INET, SOCK_STREAM, 0);
   if (sd == -1) {
-    perror("No se puede abrir el socket cliente\n");
+    perror("-Err. No se puede abrir el socket cliente\n");
     exit(1);
   }
 
@@ -45,7 +45,7 @@ int main() {
   len_sockname = sizeof(sockname);
 
   if (connect(sd, (struct sockaddr *)&sockname, len_sockname) == -1) {
-    perror("Error de conexión");
+    perror("-Err. Error de conexión");
     exit(1);
   }
 
@@ -74,10 +74,10 @@ int main() {
 
       printf("%s\n\n", buffer);
 
-      if (strcmp(buffer, "Demasiados clientes conectados") == 0)
+      if (strcmp(buffer, "-Err. Demasiados clientes conectados") == 0)
         fin = 1;
 
-      if (strcmp(buffer, "Desconexión servidor") == 0)
+      if (strcmp(buffer, "-Err. Desconexión servidor") == 0)
         fin = 1;
     } else {
 

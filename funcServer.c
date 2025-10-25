@@ -18,25 +18,41 @@ void salirCliente(int socket, fd_set *readfds, int *numClientes,
                   struct jugador arrayClientes[]) {
 
   char buffer[250];
+  int player_index = -1;
+
+  for (int i = 0; i < *numClientes; i++) {
+    if (arrayClientes[i].id == socket) {
+      player_index = i;
+      break;
+    }
+  }
+
+  if (player_index != -1 && arrayClientes[player_index].partida != NULL) {
+    struct jugador *other_player = other(&arrayClientes[player_index]);
+    if (other_player != NULL) {
+      char msg[MSG_SIZE];
+      sprintf(msg, "+Ok. El otro jugador se ha desconectado. Has ganado.");
+      send(other_player->id, msg, sizeof(msg), 0);
+      other_player->status = 2;
+      other_player->partida = NULL;
+      other_player->valor = 0;
+    }
+    arrayClientes[player_index].partida->p1 = NULL;
+    arrayClientes[player_index].partida->p2 = NULL;
+  }
 
   close(socket);
   FD_CLR(socket, readfds);
 
-  // Re-estructurar el array de clientes
-  for (int j = 0; j < (*numClientes) - 1; j++)
-    if (arrayClientes[j].id == socket)
-      break;
-  for (int j = 0; j < (*numClientes) - 1; j++)
-    (arrayClientes[j].id = arrayClientes[j + 1].id);
-
-  (*numClientes)--;
+  if (player_index != -1) {
+    for (int i = player_index; i < (*numClientes) - 1; i++) {
+      arrayClientes[i] = arrayClientes[i + 1];
+    }
+    (*numClientes)--;
+  }
 
   bzero(buffer, sizeof(buffer));
-  sprintf(buffer, "Desconexión del cliente <%d>", socket);
-
-  for (int j = 0; j < (*numClientes); j++)
-    if (arrayClientes[j].id != socket)
-      send(arrayClientes[j].id, buffer, sizeof(buffer), 0);
+  printf("+Ok. Desconexión del cliente <%d>\n", socket);
 }
 
 int signInClient(const char *username, const char *passwd) {
@@ -201,7 +217,7 @@ struct jugador *SearchPlayer(int id, int *numClientes,
       return &arrayClientes[i];
     }
   }
-  printf("Se ha intentado buscar un jugador que no existe");
+  printf("-Err. Se ha intentado buscar un jugador que no existe");
   exit(-1);
 }
 
@@ -243,7 +259,7 @@ int TirarDados(struct jugador *player, int dados) {
 struct jugador *other(struct jugador *player) {
 
   if (player->partida == NULL) {
-    printf("Se ha intentado acceder a una partida NULL");
+    printf("-Err. Se ha intentado acceder a una partida NULL");
     exit(-1);
   }
 
@@ -255,7 +271,7 @@ struct jugador *other(struct jugador *player) {
 
 struct jugador *turn(int turno, struct partida *partida) {
   if (partida == NULL) {
-    printf("Se ha intentado acceder a una partida NULL");
+    printf("-Err. Se ha intentado acceder a una partida NULL");
     exit(-1);
   }
   if (turno == 1)
@@ -308,8 +324,7 @@ void liberarPartida(struct partida *partidaTerminada,
   }
 
   if (indicePartida == -1) {
-    fprintf(stderr,
-            "Error: La partida a liberar no se encontró en el array.\n");
+    fprintf(stderr, "-Err. La partida a liberar no se encontró en el array.\n");
     return;
   }
 

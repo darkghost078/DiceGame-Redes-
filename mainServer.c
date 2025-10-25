@@ -25,7 +25,7 @@ void manejador(int signum) {
   char buffer[MSG_SIZE];
   for (int j = 0; j < numClientes; j++) {
     bzero(buffer, sizeof(buffer));
-    strcpy(buffer, "Desconexión servidor\n");
+    strcpy(buffer, "+Ok. Desconexión del servidor\n");
     send(arrayClientes[j].id, buffer, sizeof(buffer), 0);
     close(arrayClientes[j].id);
     FD_CLR(arrayClientes[j].id, &readfds);
@@ -61,7 +61,7 @@ int main() {
   ---------------------------------------------------*/
   sd = socket(AF_INET, SOCK_STREAM, 0);
   if (sd == -1) {
-    perror("No se puede abrir el socket cliente\n");
+    perror("-Err. No se puede abrir el socket cliente\n");
     exit(1);
   }
 
@@ -79,7 +79,7 @@ int main() {
   sockname.sin_addr.s_addr = INADDR_ANY;
 
   if (bind(sd, (struct sockaddr *)&sockname, sizeof(sockname)) == -1) {
-    perror("Error en la operación bind");
+    perror("-Err. Error en la operación bind");
     exit(1);
   }
 
@@ -91,12 +91,12 @@ int main() {
   from_len = sizeof(from);
 
   if (listen(sd, 1) == -1) {
-    perror("Error en la operación de listen");
+    perror("-Err. Error en la operación de listen");
     exit(1);
   }
 
-  printf("El servidor está esperando conexiones...\n"); // Inicializar los
-                                                        // conjuntos fd_set
+  printf("+Ok. El servidor está esperando conexiones...\n"); // Inicializar los
+                                                             // conjuntos fd_set
 
   FD_ZERO(&readfds);
   FD_ZERO(&auxfds);
@@ -131,7 +131,7 @@ int main() {
 
             if ((new_sd = accept(sd, (struct sockaddr *)&from, &from_len)) ==
                 -1) {
-              perror("Error aceptando peticiones");
+              perror("-Err. Error aceptando peticiones");
             } else {
               if (numClientes < MAX_CLIENTS) {
                 // mete al chat
@@ -144,12 +144,12 @@ int main() {
                 numClientes++;
                 FD_SET(new_sd, &readfds);
 
-                strcpy(buffer, "Creando nuevo cliente\n");
+                strcpy(buffer, "+Ok. Usuario conectado\n");
 
                 send(new_sd, buffer, sizeof(buffer), 0);
               } else {
                 bzero(buffer, sizeof(buffer));
-                strcpy(buffer, "Demasiados jugadores conectados\n");
+                strcpy(buffer, "-Err. Demasiados jugadores conectados\n");
                 send(new_sd, buffer, sizeof(buffer), 0);
                 close(new_sd);
               }
@@ -166,7 +166,7 @@ int main() {
 
               for (int j = 0; j < numClientes; j++) {
                 bzero(buffer, sizeof(buffer));
-                strcpy(buffer, "Desconexión servidor\n");
+                strcpy(buffer, "-Err. Desconexión del servidor\n");
                 send(arrayClientes[j].id, buffer, sizeof(buffer), 0);
                 close(arrayClientes[j].id);
                 FD_CLR(arrayClientes[j].id, &readfds);
@@ -477,7 +477,7 @@ int main() {
             }
             // Si el cliente introdujo ctrl+c
             if (recibidos == 0) {
-              printf("El socket %d, ha introducido ctrl+c\n", i);
+              printf("+Ok. El socket %d, ha introducido ctrl+c\n", i);
               // Eliminar ese socket
               salirCliente(i, &readfds, &numClientes, arrayClientes);
             }
