@@ -461,7 +461,7 @@ int main() {
                       }
                     } else {
                       bzero(buffer, sizeof(buffer));
-                      strcpy(buffer, "Instruccion no reconocida\n");
+                      strcpy(buffer, "-Err. Instruccion no reconocida\n");
                       send(i, buffer, sizeof(buffer), 0);
                     }
                   } else {

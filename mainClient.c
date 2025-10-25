@@ -70,14 +70,15 @@ int main() {
       bzero(buffer, sizeof(buffer));
       recv(sd, buffer, sizeof(buffer), 0);
 
-      printf("\n%s\n", buffer);
+      buffer[strcspn(buffer, "\n")] = '\0';
 
-      if (strcmp(buffer, "Demasiados clientes conectados\n") == 0)
+      printf("%s\n\n", buffer);
+
+      if (strcmp(buffer, "Demasiados clientes conectados") == 0)
         fin = 1;
 
-      if (strcmp(buffer, "Desconexión servidor\n") == 0)
+      if (strcmp(buffer, "Desconexión servidor") == 0)
         fin = 1;
-
     } else {
 
       // He introducido información por teclado
@@ -85,8 +86,9 @@ int main() {
         bzero(buffer, sizeof(buffer));
 
         fgets(buffer, sizeof(buffer), stdin);
+        buffer[strcspn(buffer, "\n")] = '\0';
 
-        if (strcmp(buffer, "SALIR\n") == 0) {
+        if (strcmp(buffer, "SALIR") == 0) {
           fin = 1;
         }
 
