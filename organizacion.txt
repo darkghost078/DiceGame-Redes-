@@ -11,7 +11,7 @@ Flujo
 -Juego
 	-Generar numero objetivo (60-200) (Hecho)
 	-Tirar 1 o 2 dados (Hecho)
-	-Plantarse (Hecho pero esta roto)
+	-Plantarse (Hecho)
 	-No tirar (max 3 veces) (Hecho)
 -Salir (Hecho)
 

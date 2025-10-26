@@ -285,7 +285,9 @@ void InicializarPartidas(struct partida arrayPartidas[], int numPartidas) {
     arrayPartidas[i].p1 = NULL;
     arrayPartidas[i].p2 = NULL;
     arrayPartidas[i].turno = 1;
-    arrayPartidas[i].max = (rand() % 140) + 61;
+    //arrayPartidas[i].max = (rand() % 140) + 61;
+    arrayPartidas[i].max = 20;
+
   }
 }
 
@@ -333,7 +335,7 @@ void liberarPartida(struct partida *partidaTerminada,
   }
   (*numPartidas)--;
 
-  // 6. Limpiar el último hueco (que ahora está duplicado y es inaccesible)
+
   if (*numPartidas >= 0) {
     arrayPartidas[*numPartidas].p1 = NULL;
     arrayPartidas[*numPartidas].p2 = NULL;

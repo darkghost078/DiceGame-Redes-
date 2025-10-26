@@ -138,7 +138,7 @@ int main() {
                 // mete al chat
                 arrayClientes[numClientes].id = new_sd;
                 strcpy(arrayClientes[numClientes].nombre, "NO_NAME");
-                arrayClientes[numClientes].status = 0;
+                arrayClientes[numClientes].status = 2;
                 arrayClientes[numClientes].valor = 0;
                 arrayClientes[numClientes].contador = 3;
                 arrayClientes[numClientes].partida = NULL;
@@ -378,7 +378,7 @@ int main() {
 
                 else if (player->partida != NULL) {
                   if (turn(player->partida->turno, player->partida)->id ==
-                      player->id) {
+                      player->id || other(player)->status==4) {
                     if (strcmp(instruccion, "TIRAR-DADOS") == 0) {
                       char *numDados = strtok(buffer, " ");
 
@@ -435,6 +435,8 @@ int main() {
                         player->partida->turno =
                             IncTurno(player->partida->turno);
                         send(i, mensaje, sizeof(mensaje), 0);
+                        sprintf(mensaje,"+Ok. El otro jugador se ha plantado, es tu turno.");
+                        send(other(player)->id, mensaje, sizeof(mensaje), 0);
                       } else if (other(player)->status == 4) {
                         if (player->valor == other(player)->valor ||
                             (player->valor > player->partida->max &&
