@@ -285,9 +285,7 @@ void InicializarPartidas(struct partida arrayPartidas[], int numPartidas) {
     arrayPartidas[i].p1 = NULL;
     arrayPartidas[i].p2 = NULL;
     arrayPartidas[i].turno = 1;
-    //arrayPartidas[i].max = (rand() % 140) + 61;
-    arrayPartidas[i].max = 20;
-
+    arrayPartidas[i].max = (rand() % 140) + 61;
   }
 }
 
@@ -307,7 +305,7 @@ struct jugador *ganador(struct partida *partida) {
 void liberarPartida(struct partida *partidaTerminada,
                     struct partida arrayPartidas[], int *numPartidas) {
   if (partidaTerminada->p1 != NULL) {
-    partidaTerminada->p1->status = 2;
+    partidaTerminada->p1->status = 0;
     partidaTerminada->p1->partida = NULL;
     partidaTerminada->p1->valor = 0;
   }

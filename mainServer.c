@@ -386,7 +386,12 @@ int main() {
                         char mensaje[MSG_SIZE] =
                             "-Err. No se ha insertado numero de dados";
                         send(i, mensaje, sizeof(mensaje), 0);
-                      } else {
+                      }else if(player->valor>player->partida->max){
+                          char mensaje[MSG_SIZE];
+                          sprintf(mensaje,"-Err. Excedido el valor de %d",player->partida->max);
+                          send(i, mensaje, sizeof(mensaje), 0);
+                      }
+                       else {
                         int res = TirarDados(player, atoi(numDados));
                         if (res == -1) {
                           char mensaje[MSG_SIZE] =
