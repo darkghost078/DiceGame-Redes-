@@ -441,22 +441,22 @@ int main() {
                         if (player->valor == other(player)->valor ||
                             (player->valor > player->partida->max &&
                              other(player)->valor > player->partida->max)) {
-                          char mensaje[MSG_SIZE * 3];
+                          char mensaje[MSG_SIZE*3];
                           sprintf(
                               mensaje,
                               "+Ok. Jugador %s y Jugador %s habéis empatado "
                               "la partida.",
                               player->nombre, other(player)->nombre);
-                          send(i, mensaje, sizeof(mensaje), 0);
-                          send(other(player)->id, mensaje, sizeof(mensaje), 0);
+                          send(i, mensaje, strlen(mensaje), 0);
+                          send(other(player)->id, mensaje, strlen(mensaje), 0);
                           liberarPartida(player->partida, arrayPartidas,
                                          &numPartidas);
                         } else {
-                          char mensaje[MSG_SIZE * 2];
+                          char mensaje[MSG_SIZE*2];
                           sprintf(mensaje,
                                   "+Ok. Jugador %s ha ganado la partida.",
                                   ganador(player->partida)->nombre);
-                          send(i, mensaje, sizeof(mensaje), 0);
+                          send(i, mensaje, strlen(mensaje), 0);
                           send(other(player)->id, mensaje, sizeof(mensaje), 0);
                           liberarPartida(player->partida, arrayPartidas,
                                          &numPartidas);
