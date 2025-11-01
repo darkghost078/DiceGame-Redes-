@@ -254,14 +254,14 @@ int main() {
                       int flag = loginUser(player->nombre, passwd);
                       if (flag == 0) {
                         bzero(buffer, sizeof(buffer));
-                        strcpy(buffer, "-Err. Contraseña Incorrecta");
+                        strcpy(buffer, "-Err. Error en la validacion");
                         send(i, buffer, sizeof(buffer), 0);
                       }
 
                       else if (flag == 1) {
                         player->status = 2;
                         bzero(buffer, sizeof(buffer));
-                        strcpy(buffer, "+Ok. Contraseña Correcta");
+                        strcpy(buffer, "+Ok. Usuario Validado");
                         send(i, buffer, sizeof(buffer), 0);
                       }
 
@@ -363,7 +363,7 @@ int main() {
 
                     char mensaje[MSG_SIZE];
                     sprintf(mensaje,
-                            "+Ok. Empieza la partida. NÚMERO OBJETIVO: %d",
+                            "+Ok. Empieza la partida. NÚMERO OBJETIVO: [%d]",
                             arrayPartidas[numPartidas].max);
                     send(i, mensaje, sizeof(mensaje), 0);
                     send(
@@ -393,21 +393,44 @@ int main() {
                                 player->partida->max);
                         send(i, mensaje, sizeof(mensaje), 0);
                       } else {
-                        int res = TirarDados(player, atoi(numDados));
-                        if (res == -1) {
+                        if (atoi(numDados) == 1) {
+                          int res = TirarDados(player, 1);
+                          if (res == -1) {
+                            char mensaje[MSG_SIZE] =
+                                "-Err. Jugador no esta en partida";
+                            send(i, mensaje, sizeof(mensaje), 0);
+                          } else {
+                            char mensaje[MSG_SIZE];
+                            sprintf(mensaje, "+Ok.[%d,%d]", res, player->valor);
+                            send(player->id, mensaje, sizeof(mensaje), 0);
+                            sprintf(mensaje,
+                                    "+Ok. El otro jugador ha sacado [%d]", res);
+                            struct jugador *otherP = other(player);
+                            send(otherP->id, mensaje, sizeof(mensaje), 0);
+                          }
+                        } else if (atoi(numDados) == 2) {
+                          int res = TirarDados(player, 1);
+                          if (res == -1) {
+                            char mensaje[MSG_SIZE] =
+                                "-Err. Jugador no esta en partida";
+                            send(i, mensaje, sizeof(mensaje), 0);
+                          } else {
+                            int res2 = TirarDados(player, 1);
+                            char mensaje[MSG_SIZE];
+                            sprintf(mensaje, "+Ok.[%d,%d; %d,%d]", res,
+                                    player->valor - res2, res2, player->valor);
+                            send(player->id, mensaje, sizeof(mensaje), 0);
+                            sprintf(mensaje,
+                                    "+Ok. El otro jugador ha sacado [%d, %d]",
+                                    res, res2);
+                            struct jugador *otherP = other(player);
+                            send(otherP->id, mensaje, sizeof(mensaje), 0);
+                          }
+                        } else {
                           char mensaje[MSG_SIZE] =
-                              "-Err. Jugador no esta en partida";
+                              "-Err. Tira 1 o 2 dados unicamente";
                           send(i, mensaje, sizeof(mensaje), 0);
                         }
-                        char mensaje[MSG_SIZE];
-                        sprintf(mensaje,
-                                "+Ok. El jugador ha sacado %d, llevas %d", res,
-                                player->valor);
-                        send(player->id, mensaje, sizeof(mensaje), 0);
-                        sprintf(mensaje, "+Ok. El otro jugador ha sacado %d",
-                                res);
-                        struct jugador *otherP = other(player);
-                        send(otherP->id, mensaje, sizeof(mensaje), 0);
                       }
                     } else if (strcmp(instruccion, "NO-TIRAR-DADOS") == 0) {
                       bzero(buffer, sizeof(buffer));
