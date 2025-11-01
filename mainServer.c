@@ -138,7 +138,7 @@ int main() {
                 // mete al chat
                 arrayClientes[numClientes].id = new_sd;
                 strcpy(arrayClientes[numClientes].nombre, "NO_NAME");
-                arrayClientes[numClientes].status = 2;
+                arrayClientes[numClientes].status = 0;
                 arrayClientes[numClientes].valor = 0;
                 arrayClientes[numClientes].contador = 3;
                 arrayClientes[numClientes].partida = NULL;
@@ -378,7 +378,8 @@ int main() {
 
                 else if (player->partida != NULL) {
                   if (turn(player->partida->turno, player->partida)->id ==
-                      player->id || other(player)->status==4) {
+                          player->id ||
+                      other(player)->status == 4) {
                     if (strcmp(instruccion, "TIRAR-DADOS") == 0) {
                       char *numDados = strtok(buffer, " ");
 
@@ -386,12 +387,12 @@ int main() {
                         char mensaje[MSG_SIZE] =
                             "-Err. No se ha insertado numero de dados";
                         send(i, mensaje, sizeof(mensaje), 0);
-                      }else if(player->valor>player->partida->max){
-                          char mensaje[MSG_SIZE];
-                          sprintf(mensaje,"-Err. Excedido el valor de %d",player->partida->max);
-                          send(i, mensaje, sizeof(mensaje), 0);
-                      }
-                       else {
+                      } else if (player->valor > player->partida->max) {
+                        char mensaje[MSG_SIZE];
+                        sprintf(mensaje, "-Err. Excedido el valor de %d",
+                                player->partida->max);
+                        send(i, mensaje, sizeof(mensaje), 0);
+                      } else {
                         int res = TirarDados(player, atoi(numDados));
                         if (res == -1) {
                           char mensaje[MSG_SIZE] =
@@ -440,13 +441,14 @@ int main() {
                         player->partida->turno =
                             IncTurno(player->partida->turno);
                         send(i, mensaje, sizeof(mensaje), 0);
-                        sprintf(mensaje,"+Ok. El otro jugador se ha plantado, es tu turno.");
+                        sprintf(mensaje, "+Ok. El otro jugador se ha plantado, "
+                                         "es tu turno.");
                         send(other(player)->id, mensaje, sizeof(mensaje), 0);
                       } else if (other(player)->status == 4) {
                         if (player->valor == other(player)->valor ||
                             (player->valor > player->partida->max &&
                              other(player)->valor > player->partida->max)) {
-                          char mensaje[MSG_SIZE*3];
+                          char mensaje[MSG_SIZE * 3];
                           sprintf(
                               mensaje,
                               "+Ok. Jugador %s y Jugador %s habéis empatado "
@@ -457,7 +459,7 @@ int main() {
                           liberarPartida(player->partida, arrayPartidas,
                                          &numPartidas);
                         } else {
-                          char mensaje[MSG_SIZE*2];
+                          char mensaje[MSG_SIZE * 2];
                           sprintf(mensaje,
                                   "+Ok. Jugador %s ha ganado la partida.",
                                   ganador(player->partida)->nombre);
