@@ -300,12 +300,10 @@ struct jugador *ganador(struct partida *partida) {
     return partida->p2;
 }
 
-// funcServer.c
-
 void liberarPartida(struct partida *partidaTerminada,
                     struct partida arrayPartidas[], int *numPartidas) {
   if (partidaTerminada->p1 != NULL) {
-    partidaTerminada->p1->status = 0;
+    partidaTerminada->p1->status = 2;
     partidaTerminada->p1->partida = NULL;
     partidaTerminada->p1->valor = 0;
   }
@@ -332,7 +330,6 @@ void liberarPartida(struct partida *partidaTerminada,
     arrayPartidas[i] = arrayPartidas[i + 1];
   }
   (*numPartidas)--;
-
 
   if (*numPartidas >= 0) {
     arrayPartidas[*numPartidas].p1 = NULL;
