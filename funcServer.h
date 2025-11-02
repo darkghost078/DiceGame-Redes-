@@ -5,6 +5,8 @@
 #include <string.h>
 #include <sys/select.h>
 
+#define MSG_SIZE 200
+#define MAX_CLIENTS 20
 struct jugador {
   int id;
   char nombre[MSG_SIZE - sizeof("USUARIO ")];
@@ -25,7 +27,7 @@ struct jugador *SearchPlayer(int id, int *numClientes,
                              struct jugador arrayClientes[]);
 int IncTurno(int turno);
 void salirCliente(int socket, fd_set *readfds, int *numClientes,
-                  struct jugador arrayClientes[]);
+                  struct jugador arrayClientes[],struct partida arrayPartidas[],int*numPartidas);
 int noTirar(struct jugador *player);
 int TirarDados(struct jugador *player, int dados);
 int signInClient(const char *username, const char *passwd);

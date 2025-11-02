@@ -15,7 +15,7 @@
 #include <unistd.h>
 
 void salirCliente(int socket, fd_set *readfds, int *numClientes,
-                  struct jugador arrayClientes[]) {
+                  struct jugador arrayClientes[],struct partida arrayPartidas[],int*numPartidas) {
 
   char buffer[250];
   int player_index = -1;
@@ -37,8 +37,8 @@ void salirCliente(int socket, fd_set *readfds, int *numClientes,
       other_player->partida = NULL;
       other_player->valor = 0;
     }
-    arrayClientes[player_index].partida->p1 = NULL;
-    arrayClientes[player_index].partida->p2 = NULL;
+    liberarPartida(arrayClientes[player_index].partida,arrayPartidas,numPartidas);
+
   }
 
   close(socket);
@@ -46,9 +46,23 @@ void salirCliente(int socket, fd_set *readfds, int *numClientes,
 
   if (player_index != -1) {
     for (int i = player_index; i < (*numClientes) - 1; i++) {
-      arrayClientes[i] = arrayClientes[i + 1];
-    }
-    (*numClientes)--;
+          if (arrayClientes[i + 1].partida != NULL) {
+            if (arrayClientes[i + 1].partida->p1 == &arrayClientes[i + 1]) {
+              arrayClientes[i + 1].partida->p1 = &arrayClientes[i];
+            } else if (arrayClientes[i + 1].partida->p2 == &arrayClientes[i + 1]) {
+              arrayClientes[i + 1].partida->p2 = &arrayClientes[i];
+            }
+          } else {
+            for (int j = 0; j < MAX_CLIENTS / 2; j++) {
+              if (arrayPartidas[j].p1 == &arrayClientes[i + 1] && arrayPartidas[j].p2 == NULL) {
+                arrayPartidas[j].p1 = &arrayClientes[i];
+                break;
+              }
+            }
+          }
+          arrayClientes[i] = arrayClientes[i + 1];
+        }
+        (*numClientes)--;
   }
 
   bzero(buffer, sizeof(buffer));

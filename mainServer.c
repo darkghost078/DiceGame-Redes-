@@ -12,8 +12,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define MSG_SIZE 200
-#define MAX_CLIENTS 20
+
 
 fd_set readfds;
 int sd;
@@ -191,7 +190,7 @@ int main() {
                 sscanf(buffer, "%s", instruccion);
 
                 if (strcmp(instruccion, "SALIR") == 0) {
-                  salirCliente(i, &readfds, &numClientes, arrayClientes);
+                  salirCliente(i, &readfds, &numClientes, arrayClientes,arrayPartidas,&numPartidas);
 
                   // Log In Function p1
                 } else if (strcmp(instruccion, "USUARIO") == 0) {
@@ -512,7 +511,7 @@ int main() {
             if (recibidos == 0) {
               printf("+Ok. El socket %d, ha introducido ctrl+c\n", i);
               // Eliminar ese socket
-              salirCliente(i, &readfds, &numClientes, arrayClientes);
+              salirCliente(i, &readfds, &numClientes, arrayClientes,arrayPartidas,&numPartidas);
             }
           }
         }
