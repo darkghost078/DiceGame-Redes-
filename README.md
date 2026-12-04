@@ -7,7 +7,7 @@ The goal of the game is for players to roll dice and try to stay as close as pos
 
 Project created for "Redes" subject by:
 
-- 000Volk000 -> [Darío Martínez Kostyuk](https://github.com/000Volk000) (p32makod@uco.es)
+- Vukio-dev -> [Darío Martínez Kostyuk](https://github.com/Vukio-dev) (p32makod@uco.es)
 - darkghost078 -> [David Martínez Molina](https://github.com/darkghost078) (i32marmd@uco.es)
 
 ## Project Structure
